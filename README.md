@@ -27,16 +27,16 @@ AI coding assistants routinely generate visually bloated "UI slop": nested borde
 
 ```bash
 # 1. Lock an anti-slop UI contract before coding a screen
-npx layout-sweeper resolve --route /reports/revenue
+npx github:bcak613/layout-sweeper resolve --route /reports/revenue
 
 # 2. Scan frontend source files for static slop & typography hazards
-npx layout-sweeper scan src/
+npx github:bcak613/layout-sweeper scan src/
 
 # 3. Sweep live rendered routes across 6 widths x 2 font scales in headless Chrome/Edge
-npx layout-sweeper sweep http://127.0.0.1:3000 --routes /,/reports/revenue,/settings
+npx github:bcak613/layout-sweeper sweep http://127.0.0.1:3000 --routes /,/reports/revenue,/settings
 
 # 4. Generate AI agent workflow rules
-npx layout-sweeper init-skill --format agents --out AGENTS.md
+npx github:bcak613/layout-sweeper init-skill --format agents --out AGENTS.md
 ```
 
 ---
@@ -65,8 +65,8 @@ Every screen is classified along **5 orthogonal signals**:
 5. `writeRisk`: `read_only` | `reversible_draft` | `irreversible_commit`
 
 ```bash
-layout-sweeper resolve --purpose live-ops --data-source realtime --risk reversible_draft
-layout-sweeper resolve --purpose A4 --json
+npx github:bcak613/layout-sweeper resolve --purpose live-ops --data-source realtime --risk reversible_draft
+npx github:bcak613/layout-sweeper resolve --purpose A4 --json
 ```
 
 Resolving emits:
@@ -135,6 +135,12 @@ const { errors } = await page.evaluate(() =>
 ---
 
 ## Programmatic API
+
+Install directly from GitHub:
+
+```bash
+npm install github:bcak613/layout-sweeper
+```
 
 ```js
 import {

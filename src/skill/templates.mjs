@@ -13,9 +13,9 @@ Follow this 3-step loop before and after editing any web UI route or component.
 Run the archetype resolver for the route or user job:
 
 \`\`\`bash
-npx layout-sweeper resolve --route /your/route
+npx github:bcak613/layout-sweeper resolve --route /your/route
 # or explicitly by purpose:
-npx layout-sweeper resolve --purpose periodic-report --data-source etl_datamart
+npx github:bcak613/layout-sweeper resolve --purpose periodic-report --data-source etl_datamart
 \`\`\`
 
 Record and obey:
@@ -29,7 +29,7 @@ Record and obey:
 After implementing the UI, run the zero-dependency static scanner on touched files:
 
 \`\`\`bash
-npx layout-sweeper scan src/
+npx github:bcak613/layout-sweeper scan src/
 \`\`\`
 
 Fix all findings (\`motion-transition-all\`, \`text-cut-hazard\`, \`typography-leading-none\`, \`viewport-stale-calc\`, \`rainbow-border-cluster\`, \`copy-botsplaining\`, \`copy-ui-emoji\`).
@@ -39,7 +39,7 @@ Fix all findings (\`motion-transition-all\`, \`text-cut-hazard\`, \`typography-l
 Verify the running app with real/seeded data across \`[390, 768, 1024, 1280, 1440, 1920]\` at \`100%\` and \`115%\` root font scale:
 
 \`\`\`bash
-npx layout-sweeper sweep http://localhost:3000 --routes /your/route
+npx github:bcak613/layout-sweeper sweep http://localhost:3000 --routes /your/route
 \`\`\`
 
 Ship only when both static scan and DOM sweep report **0 errors**.
@@ -50,10 +50,10 @@ export function renderAgentsSnippet() {
   return `## Anti-Slop UI Gate (layout-sweeper)
 
 Before editing or building any UI screen:
-1. Run \`npx layout-sweeper resolve --route <route>\` (or \`--purpose <slug>\`) and follow the returned Template, CTA Budget, IA Budgets, and Active Micro-Rules.
+1. Run \`npx github:bcak613/layout-sweeper resolve --route <route>\` (or \`--purpose <slug>\`) and follow the returned Template, CTA Budget, IA Budgets, and Active Micro-Rules.
 2. Never add card-in-card nesting, >=3-color rainbow border-left KPI strips, stacked tab tiers (>2), silent text clipping, or filler botsplaining copy.
 3. After editing, run:
-   - \`npx layout-sweeper scan <touched-paths>\` (must return 0 errors)
-   - \`npx layout-sweeper sweep <dev-url> --routes <routes>\` across 6 widths (390..1920px) and 2 font scales (100%, 115%) with seeded data (never verify on an empty shell).
+   - \`npx github:bcak613/layout-sweeper scan <touched-paths>\` (must return 0 errors)
+   - \`npx github:bcak613/layout-sweeper sweep <dev-url> --routes <routes>\` across 6 widths (390..1920px) and 2 font scales (100%, 115%) with seeded data (never verify on an empty shell).
 `;
 }

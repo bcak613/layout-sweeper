@@ -29,7 +29,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Locate Chromium
+      - name: Verify Chrome/Chromium binary
         run: |
-          which chromium || which chromium-browser || which google-chrome || sudo apt-get update && sudo apt-get install -y chromium-browser
+          if ! command -v google-chrome && ! command -v chromium && ! command -v chromium-browser; then
+            sudo apt-get update && sudo apt-get install -y chromium-browser
+          fi
       - run: npm run test:browser

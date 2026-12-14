@@ -1,5 +1,7 @@
 # layout-sweeper
 
+[![CI](https://github.com/bcak613/layout-sweeper/actions/workflows/ci.yml/badge.svg)](https://github.com/bcak613/layout-sweeper/actions/workflows/ci.yml)
+
 Zero-dependency **UI archetype selector**, **static slop scanner**, and **multi-viewport DOM layout sweeper** for web applications and AI coding agents.
 
 AI coding assistants routinely generate visually bloated "UI slop": nested bordered cards, rainbow-bordered KPI strips, three stacked tab rows, overflowing phone toolbars, silently clipped names, fake instructional prose, and hardcoded viewport math that shatters at 115% text scaling. `layout-sweeper` turns layout discipline into deterministic CLI and DOM gates.

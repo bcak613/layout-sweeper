@@ -1,6 +1,6 @@
 {
   "name": "layout-sweeper",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "license": "MIT",
   "description": "Anti-slop UI archetype selector, static hazard scanner, and multi-viewport DOM layout sweeper for web apps and AI coding agents.",
@@ -38,7 +38,8 @@
     "test": "node --test test/archetype.test.mjs test/scanner.test.mjs test/playwright-helper.test.mjs test/cli.test.mjs test/clean-room.test.mjs",
     "test:browser": "node --test test/browser-litmus.test.mjs",
     "test:all": "node --test test/*.test.mjs",
-    "scan:self": "node bin/cli.mjs scan src/ fixtures/"
+    "build:site": "node scripts/build-site.mjs",
+    "scan:self": "node bin/cli.mjs scan src/ fixtures/ docs/"
   },
   "keywords": [
     "ui",
@@ -62,5 +63,5 @@
   "bugs": {
     "url": "https://github.com/bcak613/layout-sweeper/issues"
   },
-  "homepage": "https://github.com/bcak613/layout-sweeper#readme"
+  "homepage": "https://bcak613.github.io/layout-sweeper/"
 }

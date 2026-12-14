@@ -16,6 +16,7 @@ import {
 } from "../src/scanner/static-slop.mjs";
 import { renderAgentsSnippet, renderSkillMarkdown } from "../src/skill/templates.mjs";
 import { formatSweepReport, runSweepInBrowser } from "../src/sweeper/cdp-runner.mjs";
+import { resolvePresetConfig } from "../src/presets/index.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PKG = JSON.parse(readFileSync(resolve(HERE, "../package.json"), "utf8"));
@@ -33,6 +34,7 @@ Commands:
   rules          List DOM sweeper, static scan, and copy anti-slop rules
   scan <paths>   Scan TSX/JSX/HTML/Vue/Svelte/CSS/JS files for UI slop & layout hazards
   sweep <url>    Run multi-viewport x text-scale DOM sweep in headless Chrome/Edge via CDP
+  preset [name]  Detect Next.js App Router or Vite React routes and print scan/sweep presets
   init-skill     Generate SKILL.md or AGENTS.md anti-slop instructions for AI coding agents
 
 Options (resolve):
@@ -46,6 +48,8 @@ Options (resolve):
   --json                    Output JSON instead of Markdown
 
 Options (scan):
+  --preset <name>           nextjs | vite | auto (uses preset scan paths when omitted)
+  --dir <path>              Target project directory for --preset (default: cwd)
   --fail-on <level>         error | warning | none (default: warning)
   --format <fmt>            text | json | sarif (default: text)
   --sarif                   Shorthand for --format sarif
@@ -54,6 +58,8 @@ Options (scan):
   --json                    Shorthand for --format json
 
 Options (sweep):
+  --preset <name>           nextjs | vite | auto (populates default URL & discovered routes)
+  --dir <path>              Target project directory for --preset (default: cwd)
   --routes <r1,r2>          Comma-separated routes relative to <url>
   --widths <w1,w2,...>      Default: 390,768,1024,1280,1440,1920
   --scales <s1,s2>          Default: 1,1.15
@@ -65,6 +71,12 @@ Options (sweep):
   --cdp <ws-url>            Attach to existing CDP WebSocket endpoint
   --timeout <ms>            Per-page timeout in ms (default: 25000)
   --json                    Output JSON report
+
+Options (preset):
+  [nextjs|vite|auto]        Framework preset (default: auto)
+  --dir <path>              Target project directory (default: cwd)
+  --url <base-url>          Override default dev server base URL
+  --json                    Output JSON configuration
 
 Options (init-skill):
   --format <skill|agents>   Output SKILL.md (default) or AGENTS.md snippet
@@ -198,8 +210,39 @@ async function main() {
     return;
   }
 
+  if (cmd === "preset") {
+    const presetArg = rest[0] || (flags.preset === true ? "auto" : flags.preset) || "auto";
+    const config = resolvePresetConfig(presetArg, {
+      cwd: flags.dir && flags.dir !== true ? resolve(process.cwd(), String(flags.dir)) : process.cwd(),
+      baseUrl: flags.url && flags.url !== true ? String(flags.url) : undefined,
+    });
+    if (flags.json) {
+      console.log(JSON.stringify(config, null, 2));
+      return;
+    }
+    console.log(`Preset: ${config.name} (${config.preset})`);
+    console.log(`Base URL: ${config.baseUrl}`);
+    console.log(`Scan paths: ${config.scanPaths.join(", ")}`);
+    console.log(`Static routes (${config.routes.length}): ${config.routes.join(", ")}`);
+    if (config.dynamicRoutes.length > 0) {
+      console.log(`Dynamic routes (${config.dynamicRoutes.length}): ${config.dynamicRoutes.join(", ")}`);
+    }
+    console.log("");
+    console.log("Recommended commands:");
+    console.log(`  ${config.recommendedCommands.scan}`);
+    console.log(`  ${config.recommendedCommands.sweep}`);
+    return;
+  }
+
   if (cmd === "scan") {
-    const targets = rest.length > 0 ? rest : ["."];
+    const cwd = flags.dir && flags.dir !== true ? resolve(process.cwd(), String(flags.dir)) : process.cwd();
+    let targets = rest;
+    if (flags.preset) {
+      const presetCfg = resolvePresetConfig(flags.preset === true ? "auto" : flags.preset, { cwd });
+      if (targets.length === 0) targets = presetCfg.scanPaths;
+    } else if (targets.length === 0) {
+      targets = ["."];
+    }
     const failOn = String(flags["fail-on"] || "warning").toLowerCase();
     if (!["error", "warning", "none"].includes(failOn)) {
       console.error(`Invalid --fail-on "${failOn}". Expected error | warning | none.`);
@@ -217,6 +260,7 @@ async function main() {
       return;
     }
     const report = scanPaths(targets, {
+      cwd,
       includeTests: Boolean(flags["include-tests"]),
       ignoreRules: splitCsv(flags.ignore),
     });
@@ -235,7 +279,11 @@ async function main() {
   }
 
   if (cmd === "sweep") {
-    const url = rest[0] || flags.url;
+    const cwd = flags.dir && flags.dir !== true ? resolve(process.cwd(), String(flags.dir)) : process.cwd();
+    const presetCfg = flags.preset
+      ? resolvePresetConfig(flags.preset === true ? "auto" : flags.preset, { cwd })
+      : null;
+    const url = rest[0] || (flags.url && flags.url !== true ? flags.url : null) || presetCfg?.baseUrl;
     if (!url || url === true) {
       console.error("Missing target URL. Example: layout-sweeper sweep http://localhost:3000 --routes /,/reports");
       process.exitCode = 2;
@@ -253,9 +301,10 @@ async function main() {
       process.exitCode = 2;
       return;
     }
+    const routes = flags.routes ? splitCsv(flags.routes) : presetCfg?.routes;
     const result = await runSweepInBrowser({
       baseUrl: url,
-      routes: flags.routes ? splitCsv(flags.routes) : undefined,
+      routes,
       widths,
       scales,
       skipRules: splitCsv(flags.skip),

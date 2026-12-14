@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -69,6 +69,37 @@ test("CLI init-skill prints SKILL.md and AGENTS.md snippet", () => {
   assert.match(skill, /name: anti-slop-ui/);
   const agents = runCli(["init-skill", "--format", "agents"]);
   assert.match(agents, /Anti-Slop UI Gate/);
+});
+
+test("CLI preset and --preset flags discover framework routes cleanly", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ls-cli-preset-"));
+  try {
+    mkdirSync(join(dir, "src/app/reports/sales"), { recursive: true });
+    writeFileSync(join(dir, "package.json"), JSON.stringify({ dependencies: { next: "16.0.0" } }));
+    writeFileSync(join(dir, "src/app/page.tsx"), "export default function Home() { return null; }");
+    writeFileSync(
+      join(dir, "src/app/reports/sales/page.tsx"),
+      "export default function Sales() { return <section>Clean</section>; }",
+    );
+
+    const presetOut = JSON.parse(runCli(["preset", "nextjs", "--dir", dir, "--json"]));
+    assert.equal(presetOut.preset, "nextjs");
+    assert.deepEqual(presetOut.routes, ["/", "/reports/sales"]);
+
+    const scanOut = JSON.parse(runCli(["scan", "--preset", "nextjs", "--dir", dir, "--json"]));
+    assert.equal(scanOut.scannedFiles, 2);
+    assert.equal(scanOut.findings.length, 0);
+
+    let badStatus = 0;
+    try {
+      runCli(["scan", "--preset", "unknown-fw", "--dir", dir]);
+    } catch (err) {
+      badStatus = err.status;
+    }
+    assert.equal(badStatus, 2);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("CLI exits with code 2 on unknown command or missing sweep URL", () => {

@@ -176,3 +176,40 @@ export function sweepPlaywrightPage(
 
 export function renderSkillMarkdown(): string;
 export function renderAgentsSnippet(): string;
+
+export interface PresetConfig {
+  preset: "nextjs" | "vite";
+  name: string;
+  cwd: string;
+  baseUrl: string;
+  scanPaths: string[];
+  routes: string[];
+  dynamicRoutes: string[];
+  routeArchetypes: Array<{
+    route: string;
+    purpose: string;
+    suggestedTemplate: TemplateId | null;
+  }>;
+  recommendedCommands: {
+    scan: string;
+    sweep: string;
+  };
+}
+
+export const PRESETS: Record<"nextjs" | "vite", Record<string, unknown>>;
+export function listPresets(): Array<Record<string, unknown>>;
+export function detectFramework(cwd?: string): "nextjs" | "vite" | null;
+export function discoverNextAppRoutes(cwd?: string): {
+  appDir: string | null;
+  routes: string[];
+  dynamicRoutes: string[];
+};
+export function discoverViteRoutes(cwd?: string): {
+  pageDir: string | null;
+  routes: string[];
+  dynamicRoutes: string[];
+};
+export function resolvePresetConfig(
+  presetName?: "nextjs" | "vite" | "auto",
+  options?: { cwd?: string; baseUrl?: string },
+): PresetConfig;

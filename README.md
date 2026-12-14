@@ -16,6 +16,7 @@ AI coding assistants routinely generate visually bloated "UI slop": nested borde
 | **Static Slop Scanner** (`scan`) | Zero-dependency linter catching 10 source-level motion, typography, viewport, rainbow-KPI, and botsplaining hazards across TSX/JSX/HTML/Vue/Svelte/CSS. | `layout-sweeper scan` |
 | **DOM Layout Sweeper** (`sweep`) | Injects a standalone browser script across 6 viewports (`390`–`1920px`) × 2 font scales (`100%`, `115%`) via native Node 22 Chrome/Edge CDP and enforces 22 geometric & IA rules. | `layout-sweeper sweep` |
 | **Agent Skill Generator** (`init-skill`) | Exports `SKILL.md` or `AGENTS.md` instructions for Codex CLI, Claude Code, Cursor, and Antigravity. | `layout-sweeper init-skill` |
+| **Framework Presets** (`preset`) | Auto-detects Next.js App Router and Vite React routes and configures `scan --preset` / `sweep --preset`. | `layout-sweeper preset` |
 
 ---
 
@@ -41,6 +42,10 @@ npx github:bcak613/layout-sweeper sweep http://127.0.0.1:3000 --routes /,/report
 
 # 4. Generate AI agent workflow rules
 npx github:bcak613/layout-sweeper init-skill --format agents --out AGENTS.md
+
+# 5. Auto-detect Next.js App Router or Vite routes and run preset scan/sweep
+npx github:bcak613/layout-sweeper preset auto
+npx github:bcak613/layout-sweeper scan --preset nextjs
 ```
 
 ---
@@ -148,15 +153,17 @@ npm install github:bcak613/layout-sweeper
 ```js
 import {
   resolveContract,
+  resolvePresetConfig,
   scanPaths,
   runSweepInBrowser,
 } from "layout-sweeper";
 
+const preset = resolvePresetConfig("nextjs");
 const contract = resolveContract({ route: "/analytics/cohorts" });
-const scan = scanPaths(["src/components"]);
+const scan = scanPaths(preset.scanPaths);
 const sweep = await runSweepInBrowser({
-  baseUrl: "http://127.0.0.1:3000",
-  routes: ["/analytics/cohorts"],
+  baseUrl: preset.baseUrl,
+  routes: preset.routes,
 });
 ```
 

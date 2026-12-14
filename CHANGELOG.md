@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 - 2026-12-14
+
+- **Framework Presets (`layout-sweeper preset` & `layout-sweeper/presets`):** Auto-detect Next.js App Router (`src/app`, `app`) and Vite React/SPA projects (`src/pages`, `src/routes`), discover static and dynamic routes, map each route to its UI archetype, and integrate `--preset nextjs|vite|auto` into `scan` and `sweep` (#1).
+
 ## 0.2.0 - 2026-12-14
 
 - **Interactive Browser Playground (GitHub Pages):** Live zero-dependency demo for the 22-rule DOM sweeper, 5-axis archetype selector, and static UI slop scanner (`docs/`), verified across 6 viewports × 2 font scales via dogfood CDP sweep.

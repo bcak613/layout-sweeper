@@ -37,3 +37,12 @@ export {
   renderAgentsSnippet,
   renderSkillMarkdown,
 } from "./skill/templates.mjs";
+
+export {
+  detectFramework,
+  discoverNextAppRoutes,
+  discoverViteRoutes,
+  listPresets,
+  PRESETS,
+  resolvePresetConfig,
+} from "./presets/index.mjs";

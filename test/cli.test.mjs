@@ -49,6 +49,16 @@ test("CLI scan returns exit code 0 on clean files and 1 on sloppy files", () => 
       assert.equal(parsed.warnings, 2);
     }
     assert.equal(exitCode, 1);
+
+    let sarifOut = "";
+    try {
+      runCli(["scan", badFile, "--sarif"], dir);
+    } catch (err) {
+      sarifOut = err.stdout;
+    }
+    const sarif = JSON.parse(sarifOut);
+    assert.equal(sarif.version, "2.1.0");
+    assert.equal(sarif.runs[0].results.length, 3);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

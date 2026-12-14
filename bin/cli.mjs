@@ -8,7 +8,12 @@ import {
   listCopySlopRules,
   resolveContract,
 } from "../src/archetype/resolver.mjs";
-import { formatScanReport, scanPaths, STATIC_RULES } from "../src/scanner/static-slop.mjs";
+import {
+  formatScanReport,
+  formatScanSarif,
+  scanPaths,
+  STATIC_RULES,
+} from "../src/scanner/static-slop.mjs";
 import { renderAgentsSnippet, renderSkillMarkdown } from "../src/skill/templates.mjs";
 import { formatSweepReport, runSweepInBrowser } from "../src/sweeper/cdp-runner.mjs";
 
@@ -42,9 +47,11 @@ Options (resolve):
 
 Options (scan):
   --fail-on <level>         error | warning | none (default: warning)
+  --format <fmt>            text | json | sarif (default: text)
+  --sarif                   Shorthand for --format sarif
   --include-tests           Include *.test.* / *.spec.* / *.stories.* files
   --ignore <r1,r2>          Comma-separated rule IDs to ignore
-  --json                    Output JSON report
+  --json                    Shorthand for --format json
 
 Options (sweep):
   --routes <r1,r2>          Comma-separated routes relative to <url>
@@ -199,11 +206,23 @@ async function main() {
       process.exitCode = 2;
       return;
     }
+    const format = flags.sarif
+      ? "sarif"
+      : flags.json
+        ? "json"
+        : String(flags.format || "text").toLowerCase();
+    if (!["text", "json", "sarif"].includes(format)) {
+      console.error(`Invalid --format "${format}". Expected text | json | sarif.`);
+      process.exitCode = 2;
+      return;
+    }
     const report = scanPaths(targets, {
       includeTests: Boolean(flags["include-tests"]),
       ignoreRules: splitCsv(flags.ignore),
     });
-    if (flags.json) {
+    if (format === "sarif") {
+      console.log(formatScanSarif(report, PKG.version));
+    } else if (format === "json") {
       console.log(JSON.stringify(report, null, 2));
     } else {
       console.log(formatScanReport(report));

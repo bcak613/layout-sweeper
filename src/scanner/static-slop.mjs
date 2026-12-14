@@ -40,7 +40,7 @@ const RE_SLOP_EFFECT = /(?<![.\w-])(?:hover:scale-[\w.-]+|animate-bounce)(?![\w-
 const RE_PING_OR_DOT_PULSE = /(?:(?<![.\w-])animate-ping(?![\w-])|(?:\bw-(?:1\.5|2|2\.5)\b|\bsize-(?:1\.5|2|2\.5)\b)[^\n>]*(?<![.\w-])animate-pulse(?![\w-]))/;
 const RE_LINE_CLAMP = /(?<![.\w-])line-clamp-\d+(?![\w-])/;
 const RE_TRUNCATE_IN_CLASS =
-  /(?:(?:className|class|class:list|ngClass|cn|clsx|twMerge|cva|classList\.add)\s*[:=(][^\n;]*\btruncate\b|["'`][^"'`\n]*\b(?:flex|inline-flex|grid|block|inline-block|text-|font-|w-|max-w-|min-w-|px-|py-|p-|m-|gap-|items-|justify-)[^"'`\n]*\btruncate\b|["'`]truncate["'`])/;
+  /(?:(?:className|class|class:list|ngClass|cn|clsx|twMerge|cva|classList\.add)\s*[:=(][^\n;]*\btruncate\b|\bclass:truncate(?![\w-])|["'`][^"'`\n]*\b(?:flex|inline-flex|grid|block|inline-block|text-|font-|w-|max-w-|min-w-|px-|py-|p-|m-|gap-|items-|justify-)[^"'`\n]*\btruncate\b|["'`]truncate["'`])/;
 const RE_LEADING_NONE = /(?<![.\w-])leading-none(?![\w-])/;
 const RE_TINY_FONT = /(?<![.\w-])text-\[(?:8|9|10|11)px\]|(?<![.\w-])text-\[0\.625rem\]/;
 const RE_STALE_CALC = /calc\(\s*100d?vh\s*-\s*(?:48|56|64|72|80|96)px\s*\)/;
@@ -51,10 +51,11 @@ const RE_BOTSPLAINING =
 const RE_UI_EMOJI = /[\u{1F389}\u{1F680}\u{2728}\u{1F4CA}\u{1F4B0}\u{1F525}\u{1F4A1}\u{2705}\u{274C}]/u;
 
 function stripCommentsPreserveLines(src, ext) {
-  if (ext === ".html") {
-    return src.replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, " "));
+  let out = src;
+  if (ext === ".html" || ext === ".vue" || ext === ".svelte") {
+    out = out.replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, " "));
   }
-  return src.replace(/\/\*[\s\S]*?\*\/|(^|[\s{;,])\/\/.*$/gm, (match, prefix = "") => {
+  return out.replace(/\/\*[\s\S]*?\*\/|(^|[\s{;,])\/\/.*$/gm, (match, prefix = "") => {
     if (match.startsWith("/*")) {
       return match.replace(/[^\n]/g, " ");
     }
@@ -120,15 +121,25 @@ export function scanSource(source, filePath = "input.tsx", options = {}) {
     });
   };
 
+  let inRegexDef = false;
   for (let i = 0; i < cleanLines.length; i += 1) {
     const lineNum = i + 1;
     const line = cleanLines[i];
-    if (!line.trim()) continue;
+    if (!line.trim()) {
+      inRegexDef = false;
+      continue;
+    }
     const rawLine = rawLines[i] ?? line;
 
     // Mask RegExp definitions in JS/TS source so scanner patterns don't self-flag.
-    const isRegexDefLine = !isMarkup && /^\s*(?:const|let|var)\s+RE_[A-Z0-9_]+\s*=/.test(line);
-    if (isRegexDefLine) continue;
+    if (!isMarkup && /^\s*(?:const|let|var)\s+RE_[A-Z0-9_]+\s*=/.test(line)) {
+      inRegexDef = !/;\s*$/.test(line);
+      continue;
+    }
+    if (inRegexDef) {
+      if (/;\s*$/.test(line)) inRegexDef = false;
+      continue;
+    }
 
     if (RE_TRANSITION_ALL.test(line)) pushFinding("motion-transition-all", lineNum, rawLine);
     if (RE_SLOP_EFFECT.test(line)) pushFinding("motion-slop-effect", lineNum, rawLine);
@@ -239,4 +250,43 @@ export function formatScanReport(report) {
     `Summary: ${report.scannedFiles} file(s) scanned, ${report.errors} error(s), ${report.warnings} warning(s).`,
   );
   return lines.join("\n");
+}
+
+export function formatScanSarif(report, version = "0.2.0") {
+  const sarif = {
+    $schema: "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/sarif-2.1/schema/sarif-schema-2.1.0.json",
+    version: "2.1.0",
+    runs: [
+      {
+        tool: {
+          driver: {
+            name: "layout-sweeper",
+            informationUri: "https://github.com/bcak613/layout-sweeper",
+            version,
+            rules: STATIC_RULES.map((r) => ({
+              id: r.id,
+              shortDescription: { text: r.message },
+              help: { text: r.fix },
+              defaultConfiguration: { level: r.severity === "error" ? "error" : "warning" },
+              properties: { category: r.category },
+            })),
+          },
+        },
+        results: report.findings.map((f) => ({
+          ruleId: f.rule,
+          level: f.severity === "error" ? "error" : "warning",
+          message: { text: `${f.message} Fix: ${f.fix}` },
+          locations: [
+            {
+              physicalLocation: {
+                artifactLocation: { uri: f.file.replaceAll("\\", "/") },
+                region: { startLine: f.line },
+              },
+            },
+          ],
+        })),
+      },
+    ],
+  };
+  return JSON.stringify(sarif, null, 2);
 }

@@ -15,6 +15,7 @@ export {
 
 export {
   formatScanReport,
+  formatScanSarif,
   scanPaths,
   scanSource,
   STATIC_RULES,

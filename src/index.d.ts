@@ -129,6 +129,7 @@ export function scanPaths(
   options?: { cwd?: string; includeTests?: boolean; ignoreRules?: string[] },
 ): ScanReport;
 export function formatScanReport(report: ScanReport): string;
+export function formatScanSarif(report: ScanReport, version?: string): string;
 
 export function findBrowserBinary(preferredPath?: string): string;
 export function runSweepInBrowser(options: {

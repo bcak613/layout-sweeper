@@ -17,6 +17,7 @@
     "./archetype": "./src/archetype/resolver.mjs",
     "./scanner": "./src/scanner/static-slop.mjs",
     "./sweeper": "./src/sweeper/cdp-runner.mjs",
+    "./playwright": "./src/sweeper/playwright-helper.mjs",
     "./browser": "./src/sweeper/browser-sweep.js",
     "./data/archetypes.json": "./data/archetypes.json",
     "./data/templates.json": "./data/templates.json"
@@ -34,7 +35,7 @@
     "node": ">=20.0.0"
   },
   "scripts": {
-    "test": "node --test test/archetype.test.mjs test/scanner.test.mjs test/cli.test.mjs test/clean-room.test.mjs",
+    "test": "node --test test/archetype.test.mjs test/scanner.test.mjs test/playwright-helper.test.mjs test/cli.test.mjs test/clean-room.test.mjs",
     "test:browser": "node --test test/browser-litmus.test.mjs",
     "test:all": "node --test test/*.test.mjs",
     "scan:self": "node bin/cli.mjs scan src/ fixtures/"

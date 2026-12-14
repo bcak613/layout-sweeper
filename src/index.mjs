@@ -29,6 +29,11 @@ export {
 } from "./sweeper/cdp-runner.mjs";
 
 export {
+  BROWSER_SWEEP_PATH,
+  sweepPlaywrightPage,
+} from "./sweeper/playwright-helper.mjs";
+
+export {
   renderAgentsSnippet,
   renderSkillMarkdown,
 } from "./skill/templates.mjs";

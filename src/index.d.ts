@@ -153,5 +153,26 @@ export function runLitmusPage(
 ): Promise<{ status: string; report: string }>;
 export function formatSweepReport(result: SweepResult): string;
 
+export const BROWSER_SWEEP_PATH: string;
+export function sweepPlaywrightPage(
+  page: {
+    addScriptTag: (opts: { path?: string; content?: string }) => Promise<unknown>;
+    setViewportSize: (size: { width: number; height: number }) => Promise<void>;
+    evaluate: <T, A = unknown>(fn: (arg: A) => T | Promise<T>, arg?: A) => Promise<T>;
+    viewportSize?: () => { width: number; height: number } | null;
+    url?: () => string;
+  },
+  route?: string,
+  options?: {
+    widths?: number[];
+    scales?: number[];
+    skipRules?: string[];
+    onlyRules?: string[];
+    allowEmptyShell?: boolean;
+    canvasRoutes?: Array<string | RegExp>;
+    maxChromeAboveFold?: number;
+  },
+): Promise<SweepResult>;
+
 export function renderSkillMarkdown(): string;
 export function renderAgentsSnippet(): string;

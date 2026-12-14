@@ -6,6 +6,10 @@ Zero-dependency **UI archetype selector**, **static slop scanner**, and **multi-
 
 AI coding assistants routinely generate visually bloated "UI slop": nested bordered cards, rainbow-bordered KPI strips, three stacked tab rows, overflowing phone toolbars, silently clipped names, fake instructional prose, and hardcoded viewport math that shatters at 115% text scaling. `layout-sweeper` turns layout discipline into deterministic CLI and DOM gates.
 
+**[Try the Live Interactive Playground →](https://bcak613.github.io/layout-sweeper/)**
+
+![layout-sweeper interactive playground catching 7 DOM slop errors](docs/preview.png)
+
 | Module | What it does | Entrypoint |
 |---|---|---|
 | **Archetype Selector** (`resolve`) | Maps a route or user job onto 13 UI archetypes, 9 structural templates (`P01`–`P08`, `EX`), 17 signal-driven micro-rules, IA budgets, and an overlay ladder. | `layout-sweeper resolve` |
@@ -79,7 +83,7 @@ Resolving emits:
 
 ## 2. Static UI Slop Scanner (`scan`)
 
-Scans `.tsx`, `.jsx`, `.ts`, `.js`, `.mjs`, `.vue`, `.svelte`, `.html`, `.css` with line-accurate reporting and inline suppression (`// layout-sweeper-ignore-next-line [rule-id]`):
+Scans `.tsx`, `.jsx`, `.ts`, `.js`, `.mjs`, `.vue`, `.svelte`, `.html`, `.css` with line-accurate reporting, SARIF 2.1.0 export (`--sarif` / `--format sarif` for GitHub Code Scanning), and inline suppression (`// layout-sweeper-ignore-next-line [rule-id]` or `<!-- layout-sweeper-ignore-next-line -->` in HTML/Vue/Svelte):
 
 | Rule ID | Severity | Catches |
 |---|---|---|
@@ -115,7 +119,7 @@ Sweeps `[390, 768, 1024, 1280, 1440, 1920]`px across `[1, 1.15]` root font scale
 
 ### Browser Console / Playwright Usage
 
-Paste `src/sweeper/browser-sweep.js` into DevTools Console or inject it in Playwright:
+Paste `src/sweeper/browser-sweep.js` into DevTools Console or use the zero-dependency `layout-sweeper/playwright` helper:
 
 ```js
 // DevTools console on an open page:
@@ -125,11 +129,10 @@ await window.layoutSweep({
   scales: [1, 1.15],
 });
 
-// Playwright single-page check:
-await page.addScriptTag({ path: require.resolve("layout-sweeper/browser") });
-const { errors } = await page.evaluate(() =>
-  window.layoutSweep.measure(window, "/reports/revenue", { width: 1280, scale: 1 }),
-);
+// Playwright test helper (cycles 6 viewports x 2 font scales automatically):
+import { sweepPlaywrightPage } from "layout-sweeper/playwright";
+const { errors } = await sweepPlaywrightPage(page, "/reports/revenue");
+expect(errors).toEqual([]);
 ```
 
 ---

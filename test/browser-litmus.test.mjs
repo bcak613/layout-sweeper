@@ -1,11 +1,19 @@
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { dirname, resolve } from "node:path";
+import { dirname, extname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { promisify } from "node:util";
-import { runLitmusPage } from "../src/index.mjs";
+import { runLitmusPage, runSweepInBrowser } from "../src/index.mjs";
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".png": "image/png",
+};
 
 const execFileAsync = promisify(execFile);
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -109,6 +117,39 @@ test("CLI sweep passes clean route and catches multiple slop bugs on sloppy rout
     for (const expected of ["rainbow-border-cards", "card-in-card", "text-cut", "h-scroll"]) {
       assert.ok(rulesHit.has(expected), `Expected ${expected} in [${[...rulesHit].join(", ")}]`);
     }
+  } finally {
+    server.close();
+  }
+});
+
+test("interactive playground passes dogfood DOM sweep across 6 widths x 2 scales with 0 errors", async () => {
+  execFileSync(process.execPath, [resolve(ROOT, "scripts/build-site.mjs")], { cwd: ROOT });
+  const distDir = resolve(ROOT, "dist-site");
+  const server = createServer((req, res) => {
+    const clean = (req.url || "/").split("?")[0];
+    const rel = clean === "/" ? "index.html" : clean.replace(/^\/+/, "");
+    const target = resolve(distDir, rel);
+    if (!target.startsWith(distDir) || !existsSync(target)) {
+      res.writeHead(404);
+      res.end("Not found");
+      return;
+    }
+    res.writeHead(200, { "Content-Type": MIME[extname(target).toLowerCase()] ?? "application/octet-stream" });
+    res.end(readFileSync(target));
+  });
+
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const { port } = server.address();
+  try {
+    const res = await runSweepInBrowser({
+      baseUrl: `http://127.0.0.1:${port}`,
+      routes: ["/index.html"],
+      widths: [390, 768, 1024, 1280, 1440, 1920],
+      scales: [1, 1.15],
+      settleMs: 500,
+    });
+    assert.equal(res.checked, 1);
+    assert.deepEqual(res.errors, []);
   } finally {
     server.close();
   }

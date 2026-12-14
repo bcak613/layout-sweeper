@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 - 2026-12-14
+
+- **Interactive Browser Playground (GitHub Pages):** Live zero-dependency demo for the 22-rule DOM sweeper, 5-axis archetype selector, and static UI slop scanner (`docs/`), verified across 6 viewports × 2 font scales via dogfood CDP sweep.
+- **SARIF 2.1.0 Output (`scan --sarif`):** Emit GitHub Code Scanning SARIF reports directly from the zero-dependency static scanner (#2).
+- **Vue & Svelte SFC Support:** Strip HTML `<!-- ... -->` comments and support `:class` / `class:truncate` bindings in `.vue` and `.svelte` templates (#3).
+- **Playwright Helper (`layout-sweeper/playwright`):** Added `sweepPlaywrightPage(page, route, options)` to cycle viewports and 115% font scaling directly inside existing Playwright suites without launching a separate browser (#4).
+
 ## 0.1.0 - 2026-12-14
 
 Initial release:

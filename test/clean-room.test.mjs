@@ -23,10 +23,10 @@ const FORBIDDEN_PATTERNS = [
 
 function listAllRepoFiles(dir, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === ".git" || entry.name === "node_modules") continue;
+    if (entry.name === ".git" || entry.name === "node_modules" || entry.name === "dist-site") continue;
     const full = resolve(dir, entry.name);
     if (entry.isDirectory()) listAllRepoFiles(full, out);
-    else if (statSync(full).isFile()) out.push(full);
+    else if (statSync(full).isFile() && !/\.(?:png|jpe?g|gif|webp|ico)$/i.test(entry.name)) out.push(full);
   }
   return out;
 }

@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>layout-sweeper — Interactive Anti-Slop Playground</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      color-scheme: light;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --ok: #15803d;
+      --ok-soft: #f0fdf4;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header.topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 1rem;
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.125rem;
+      line-height: 1.35;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .version-chip {
+      font-size: 0.75rem;
+      line-height: 1.35;
+      padding: 0.1rem 0.45rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+      background: var(--bg);
+      white-space: nowrap;
+    }
+    .repo-link {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      padding: 0.4rem 0.75rem;
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .repo-link:hover { background: var(--accent-soft); }
+
+    main.container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.875rem;
+    }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+      max-width: 520px;
+    }
+    .tab-btn {
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.35;
+      padding: 0.5rem 0.65rem;
+      min-height: 44px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      min-width: 0;
+    }
+    .panel-title {
+      margin: 0 0 0.65rem 0;
+      font-size: 1rem;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .split-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+      gap: 0.625rem;
+      margin-bottom: 0.875rem;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      min-width: 0;
+    }
+    .control-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .seg-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.35rem;
+    }
+    .seg-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.35rem;
+    }
+    button.btn {
+      font: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.3;
+      min-height: 40px;
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+    button.btn:hover { background: var(--bg); }
+    button.btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button.btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    button.btn-primary:hover { background: #115e59; }
+
+    .preview-viewport-frame {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: #e2e8f0;
+      padding: 0.5rem;
+    }
+    iframe#demo-frame {
+      display: block;
+      height: 440px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: #ffffff;
+      margin: 0 auto;
+    }
+
+    .status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.65rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+    .status-fail { background: var(--danger-soft); color: var(--danger); border: 1px solid #fecaca; }
+    .status-pass { background: var(--ok-soft); color: var(--ok); border: 1px solid #bbf7d0; }
+
+    .findings-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .findings-list li {
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.875rem;
+      overflow-wrap: anywhere;
+    }
+    .findings-list li:last-child { border-bottom: 0; }
+    .rule-tag {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      margin-right: 0.4rem;
+    }
+    .tag-error { background: var(--danger-soft); color: var(--danger); }
+    .tag-warn { background: var(--warn-soft); color: var(--warn); }
+    .tag-ok { background: var(--ok-soft); color: var(--ok); }
+
+    input.field, select.field, textarea.field {
+      width: 100%;
+      font: inherit;
+      font-size: 0.875rem;
+      padding: 0.5rem 0.65rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      min-height: 40px;
+    }
+    textarea.field {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      min-height: 280px;
+      resize: vertical;
+    }
+    .contract-pre {
+      margin: 0;
+      padding: 0.75rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.8125rem;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>layout-sweeper</h1>
+        <span class="version-chip">v0.2.0</span>
+      </div>
+      <a class="repo-link" href="https://github.com/bcak613/layout-sweeper" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tab-bar" role="tablist" aria-label="Playground Tools">
+      <button type="button" class="tab-btn" role="tab" id="tab-btn-sweeper" aria-selected="true" aria-controls="panel-sweeper">Sweeper</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-btn-archetype" aria-selected="false" aria-controls="panel-archetype">Archetypes</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-btn-scanner" aria-selected="false" aria-controls="panel-scanner">Scanner</button>
+    </div>
+
+    <section id="panel-sweeper" role="tabpanel" aria-labelledby="tab-btn-sweeper" data-primary-content>
+      <div class="split-grid">
+        <div class="panel">
+          <h2 class="panel-title">Live DOM Viewport Preview</h2>
+          <div class="controls-grid">
+            <div class="control-group">
+              <span class="control-label">Sample Page</span>
+              <div class="seg-2">
+                <button type="button" class="btn" id="btn-sample-sloppy" aria-pressed="true">AI-Slop UI</button>
+                <button type="button" class="btn" id="btn-sample-clean" aria-pressed="false">Fixed Clean</button>
+              </div>
+            </div>
+            <div class="control-group">
+              <span class="control-label">Viewport Width (px)</span>
+              <div class="seg-4">
+                <button type="button" class="btn width-btn" data-width="390" aria-pressed="false">390</button>
+                <button type="button" class="btn width-btn" data-width="768" aria-pressed="false">768</button>
+                <button type="button" class="btn width-btn" data-width="1024" aria-pressed="false">1024</button>
+                <button type="button" class="btn width-btn" data-width="1280" aria-pressed="true">1280</button>
+              </div>
+            </div>
+            <div class="control-group">
+              <span class="control-label">Text Scale</span>
+              <div class="seg-2">
+                <button type="button" class="btn scale-btn" data-scale="1" aria-pressed="true">100%</button>
+                <button type="button" class="btn scale-btn" data-scale="1.15" aria-pressed="false">115%</button>
+              </div>
+            </div>
+            <div class="control-group">
+              <span class="control-label">Sweep Action</span>
+              <button type="button" class="btn btn-primary" id="btn-run-sweep">Run Sweep</button>
+            </div>
+          </div>
+
+          <div class="preview-viewport-frame">
+            <iframe id="demo-frame" title="Rendered sample layout" style="width: 1280px"></iframe>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2 class="panel-title">Measured DOM Findings</h2>
+          <div id="sweep-status" class="status-banner status-fail">Initializing sweeper...</div>
+          <ul id="sweep-findings" class="findings-list">
+            <li>Running real browser-sweep.js checks on the sample iframe.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-archetype" role="tabpanel" aria-labelledby="tab-btn-archetype" class="hidden">
+      <div class="split-grid">
+        <div class="panel">
+          <h2 class="panel-title">5-Axis Archetype Selector</h2>
+          <div class="controls-grid">
+            <div class="control-group">
+              <label class="control-label" for="arch-route">Route Path</label>
+              <input id="arch-route" class="field" type="text" value="/reports/revenue" placeholder="/reports/revenue">
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="arch-purpose">Purpose</label>
+              <select id="arch-purpose" class="field"></select>
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="arch-source">Data Source</label>
+              <select id="arch-source" class="field"></select>
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="arch-cadence">Cadence</label>
+              <select id="arch-cadence" class="field"></select>
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="arch-posture">Device Posture</label>
+              <select id="arch-posture" class="field"></select>
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="arch-risk">Write Risk</label>
+              <select id="arch-risk" class="field"></select>
+            </div>
+          </div>
+          <div class="meta-row">
+            <span id="arch-gate-line">Gate: loading...</span>
+            <button type="button" class="btn btn-primary" id="btn-copy-contract">Copy Markdown Contract</button>
+          </div>
+          <pre id="arch-output" class="contract-pre">Loading archetype rules...</pre>
+        </div>
+
+        <div class="panel">
+          <h2 class="panel-title">Active Micro-Rules &amp; Budgets</h2>
+          <ul id="arch-rules-list" class="findings-list">
+            <li>Select an archetype to inspect active constraints.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-scanner" role="tabpanel" aria-labelledby="tab-btn-scanner" class="hidden">
+      <div class="split-grid">
+        <div class="panel">
+          <h2 class="panel-title">Static UI Slop Scanner (TSX / Vue / Svelte / HTML)</h2>
+          <div class="meta-row">
+            <button type="button" class="btn" id="btn-load-sloppy-tsx" aria-pressed="true">Load Sloppy TSX</button>
+            <button type="button" class="btn" id="btn-load-clean-tsx" aria-pressed="false">Load Clean TSX</button>
+            <button type="button" class="btn btn-primary" id="btn-run-scan">Scan Code</button>
+          </div>
+          <label class="control-label" for="scan-input">Component Source</label>
+          <textarea id="scan-input" class="field" spellcheck="false"></textarea>
+        </div>
+
+        <div class="panel">
+          <h2 class="panel-title">Static Findings</h2>
+          <div id="scan-status" class="status-banner status-fail">Ready to scan</div>
+          <ul id="scan-findings" class="findings-list">
+            <li>Edit source or load a sample snippet to run static anti-slop checks.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./assets/browser-sweep.js"></script>
+  <script src="./playground.js"></script>
+</body>
+</html>

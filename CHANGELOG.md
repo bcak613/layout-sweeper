@@ -1,0 +1,11 @@
+# Changelog
+
+## 0.1.0 - 2026-12-14
+
+Initial release:
+- Deterministic 13-archetype UI contract selector (`resolve`) with 5-axis signal matching, 17 micro-rules (`MR-01`..`MR-17`), 5-tier overlay ladder (`OV-01`..`OV-05`), IA budgets, and 17 copy/chrome anti-slop rules (`U1`..`U16`, `U20`).
+- Zero-dependency static UI slop & hazard scanner (`scan`) for TSX/JSX/HTML/Vue/Svelte/CSS/JS.
+- Zero-dependency 22-rule DOM layout sweeper (`browser-sweep.js`) across 6 viewports (`390`, `768`, `1024`, `1280`, `1440`, `1920`) and 2 root font scales (`100%`, `115%`).
+- Zero-dependency Node 22 WebSocket CDP headless Chrome/Edge runner (`sweep`).
+- AI coding agent skill and rule generator (`init-skill`).
+- Full litmus fixture verification suite (`fixtures/litmus.html`).

@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "templates": {
+    "P01": {
+      "id": "P01",
+      "name": "Overview / Role Hub",
+      "contentOrder": [
+        "Page title",
+        "Actionable queue or pending tasks",
+        "Summary metrics linking directly to filtered views"
+      ],
+      "optionalOnlyWhenNeeded": [
+        "Role-specific KPI strip",
+        "Single date-range scope",
+        "One top hero banner"
+      ],
+      "neverAdd": [
+        "Secondary greeting banners or multiple competing heroes",
+        "Decorative KPI cards that do not drill down to an action",
+        "Collapsed accordions hiding urgent task counts"
+      ],
+      "recommendedDensity": "comfortable",
+      "recommendedMaxWidth": "default"
+    },
+    "P02": {
+      "id": "P02",
+      "name": "List / Directory",
+      "contentOrder": [
+        "Page title",
+        "Search and filter bar",
+        "Structured table or card grid",
+        "Pagination or load-more footer"
+      ],
+      "optionalOnlyWhenNeeded": [
+        "Match count inside search summary",
+        "Single primary Create CTA",
+        "View mode switch (list/grid)"
+      ],
+      "neverAdd": [
+        "Introductory paragraph explaining what a directory is",
+        "Decorative KPI strips above a simple lookup list",
+        "Fixed min-height cards inflating sparse records"
+      ],
+      "recommendedDensity": "compact",
+      "recommendedMaxWidth": "fluid"
+    },
+    "P03": {
+      "id": "P03",
+      "name": "Master-Detail Split View",
+      "contentOrder": [
+        "Page title",
+        "Filter controls",
+        "Left record list (master) and right selected inspector (detail)"
+      ],
+      "optionalOnlyWhenNeeded": [
+        "Single-line empty selection prompt in the detail pane",
+        "Resizable splitter on wide desktop screens"
+      ],
+      "neverAdd": [
+        "Repeating the full page header inside each pane",
+        "Forcing 2 narrow columns side by side on phone viewports (<768px)",
+        "Double padding around both master and detail containers"
+      ],
+      "recommendedDensity": "compact",
+      "recommendedMaxWidth": "fluid"
+    },
+    "P04": {
+      "id": "P04",
+      "name": "Record Detail",
+      "contentOrder": [
+        "Header with Back navigation and record title",
+        "Identity summary and critical status badges",
+        "Related line items or sub-sections",
+        "Collapsible audit/history log"
+      ],
+      "optionalOnlyWhenNeeded": [
+        "Share link button for stable record URLs",
+        "Contextual actions placed next to the section they mutate"
+      ],
+      "neverAdd": [
+        "Banner explaining what a detail view is",
+        "Full-width orphan rows containing a single secondary button",
+        "Sparse 3-column metadata grids mostly left blank"
+      ],
+      "recommendedDensity": "compact",
+      "recommendedMaxWidth": "default"
+    },
+    "P05": {
+      "id": "P05",
+      "name": "Form / Wizard",
+      "contentOrder": [
+        "Page title",
+        "Logically grouped field sections",
+        "Inline per-field validation errors",
+        "Sticky bottom submit and cancel bar"
+      ],
+      "optionalOnlyWhenNeeded": [
+        "Explicit step indicator only when truly multi-step",
+        "Concise format or limit hint beneath constrained inputs"
+      ],
+      "neverAdd": [
+        "Helper text repeating the field label verbatim",
+        "Wrapping every individual input in its own bordered card",
+        "Rendering inactive conditional fields as empty disabled boxes"
+      ],
+      "recommendedDensity": "comfortable",
+      "recommendedMaxWidth": "narrow"
+    },
+    "P06": {
+      "id": "P06",
+      "name": "Multi-Pane Input Workspace",
+      "contentOrder": [
+        "Compact header with mode switcher if applicable",
+        "Search/picker pane",
+        "Active draft/cart panel with live totals and primary commit CTA"
+      ],
+      "optionalOnlyWhenNeeded": [
+        "Scope/customer/target header strip",
+        "Resizable divider remembering user width preference"
+      ],
+      "neverAdd": [
+        "Floating summary bars covering desktop rows",
+        "Requiring desktop users to scroll below the picker to find totals or Submit",
+        "Intermediate mode-selection splash screens adding extra clicks"
+      ],
+      "recommendedDensity": "compact",
+      "recommendedMaxWidth": "fluid"
+    },
+    "P07": {
+      "id": "P07",
+      "name": "Report / Ledger Table",
+      "contentOrder": [
+        "Page title and period/scope controls",
+        "Flat metric strip",
+        "Charts and right-aligned tabular ledger with summary total row"
+      ],
+      "optionalOnlyWhenNeeded": [
+        "Period comparison toggle",
+        "Secondary outline Export button matching active filters"
+      ],
+      "neverAdd": [
+        "Hero banner solely repeating the report name",
+        "Duplicate KPI tiles copying the table total row verbatim",
+        "Solid primary CTA competing visually with data tables"
+      ],
+      "recommendedDensity": "compact",
+      "recommendedMaxWidth": "fluid"
+    },
+    "P08": {
+      "id": "P08",
+      "name": "Settings",
+      "contentOrder": [
+        "Page title",
+        "Logical configuration groups",
+        "Dirty-aware Save action (omit if toggles auto-save immediately)"
+      ],
+      "optionalOnlyWhenNeeded": [
+        "One-line consequence note for destructive or non-obvious toggles"
+      ],
+      "neverAdd": [
+        "Marketing intro cards above every setting group",
+        "Active Save button when nothing has been modified",
+        "Meaningless 'Last refreshed' timestamps on static configuration"
+      ],
+      "recommendedDensity": "comfortable",
+      "recommendedMaxWidth": "default"
+    },
+    "EX": {
+      "id": "EX",
+      "name": "Full-Bleed Canvas / Exception Shell",
+      "contentOrder": [
+        "Full-viewport interactive canvas (map, chat stream, kiosk, print sheet)",
+        "Compact floating or bottom-sheet controls occupying <=30% area"
+      ],
+      "optionalOnlyWhenNeeded": [
+        "Drawer or bottom sheet for selected item inspection"
+      ],
+      "neverAdd": [
+        "Standard scrollable page wrapper padding shrinking the canvas",
+        "Extra KPI dashboards or chrome stacked above chat/map/kiosk views"
+      ],
+      "recommendedDensity": "compact",
+      "recommendedMaxWidth": "full-bleed"
+    }
+  },
+  "iaBudgets": [
+    {
+      "id": "IA-01",
+      "rule": "Max 1 navigation tier + 1 filter row; never stack more than 2 tab/nav tiers vertically on desktop."
+    },
+    {
+      "id": "IA-02",
+      "rule": "Total chrome height above the primary data block must stay <=220px on desktop (>=1024px)."
+    },
+    {
+      "id": "IA-03",
+      "rule": "Header action slots allow at most 1 primary CTA + 2 secondary buttons; never pack selects, inputs, or filter bars into the page title header."
+    },
+    {
+      "id": "IA-04",
+      "rule": "Never nest bordered cards inside other bordered cards (no card-in-card wrapping)."
+    },
+    {
+      "id": "IA-05",
+      "rule": "Never apply 3 or more distinct left-border accent colors across a single KPI or stat card row (no rainbow border strips)."
+    }
+  ]
+}

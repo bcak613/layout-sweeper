@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>layout-sweeper litmus</title>
+  <script src="../src/sweeper/browser-sweep.js"></script>
+</head>
+<body>
+<pre id="verdict" style="font:13px/18px monospace">Running litmus suite...</pre>
+<script>
+(() => {
+  const frameHtml = ({ shell = true, headerExtras = "", mainBody = "", mainStyle = "", extraStyle = "" }) => `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font:16px/24px system-ui,sans-serif;background:#f8fafc;color:#0f172a}
+  .shell{position:fixed;inset:0;display:flex;flex-direction:column}
+  header.shell-bar{height:56px;flex:none;display:flex;align-items:center;gap:12px;padding:0 16px;background:#fff;border-bottom:1px solid #cbd5e1}
+  header.shell-bar h1{margin:0;font-size:20px;line-height:28px}
+  main{flex:1;overflow-x:clip;overflow-y:auto;padding:16px}
+  .card{border:1px solid #cbd5e1;border-radius:12px;padding:16px;background:#fff}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  ${extraStyle}
+</style></head><body>
+<div class="shell">
+  ${shell ? `<header class="shell-bar"><h1>Orders Ledger</h1>${headerExtras}</header>` : ""}
+  <main style="${mainStyle}">${mainBody}</main>
+</div>
+</body></html>`;
+
+  const CLEAN_TABLE = `<table><thead><tr><th>Order</th><th>Customer</th><th>Total</th></tr></thead><tbody><tr><td>ORD-101</td><td>Acme Supply</td><td>$1,240</td></tr></tbody></table>`;
+
+  const SCENES = [
+    // Clean control scenes (must report 0 errors)
+    {
+      name: "clean@1280",
+      rule: null,
+      width: 1280,
+      html: frameHtml({ mainBody: `<div class="card">${CLEAN_TABLE}</div>` }),
+    },
+    {
+      name: "clean@390",
+      rule: null,
+      width: 390,
+      html: frameHtml({
+        shell: false,
+        mainBody: `<header style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><h1 style="margin:0;font-size:18px;line-height:26px">Orders</h1><button type="button" style="height:44px;padding:0 12px">New</button></header><div class="card">${CLEAN_TABLE}</div>`,
+      }),
+    },
+    {
+      name: "clean@1280-wrapped-text",
+      rule: null,
+      width: 1280,
+      html: frameHtml({
+        mainBody: `<div class="card" style="width:140px;overflow:hidden;overflow-wrap:anywhere">Long label wrapping cleanly without clipping</div>`,
+      }),
+    },
+
+    // All 22 DOM sweeper rules (1 failing fixture per rule)
+    {
+      name: "h-scroll",
+      rule: "h-scroll",
+      width: 1280,
+      html: frameHtml({ mainBody: `<div class="card" style="width:2200px">Excessively wide table container</div>` }),
+    },
+    {
+      name: "text-cut",
+      rule: "text-cut",
+      width: 1280,
+      html: frameHtml({
+        mainBody: `<div class="card" style="width:110px;overflow:hidden;white-space:nowrap">Silent clipping across edge of container</div>`,
+      }),
+    },
+    {
+      name: "broken-word",
+      rule: "broken-word",
+      width: 390,
+      html: frameHtml({
+        mainBody: `<div class="card" style="width:52px;overflow-wrap:anywhere">SUPPLIER</div>`,
+      }),
+    },
+    {
+      name: "select-text-cut",
+      rule: "select-text-cut",
+      width: 390,
+      html: frameHtml({
+        mainBody: `<div class="card"><select style="width:92px"><option selected>Northern Regional Distribution Center</option></select></div>`,
+      }),
+    },
+    {
+      name: "input-placeholder-cut",
+      rule: "input-placeholder-cut",
+      width: 390,
+      html: frameHtml({
+        mainBody: `<div class="card"><input type="text" style="width:105px" placeholder="Search orders by customer code or tax ID" /></div>`,
+      }),
+    },
+    {
+      name: "squeezed-text",
+      rule: "squeezed-text",
+      width: 390,
+      html: frameHtml({
+        mainBody: `<div class="card" style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1;min-width:0">Long descriptive paragraph squeezed next to a fixed button inside mobile container</div><button type="button" style="width:230px;flex:none;height:44px">Primary Action</button></div>`,
+      }),
+    },
+    {
+      name: "pill-multiline",
+      rule: "pill-multiline",
+      width: 390,
+      html: frameHtml({
+        mainBody: `<div class="card"><span style="display:inline-block;width:72px;font-size:12px;line-height:16px;border-radius:999px;background:#e2e8f0;padding:4px 8px">Pending Review</span></div>`,
+      }),
+    },
+    {
+      name: "orphan-grid-slot",
+      rule: "orphan-grid-slot",
+      width: 390,
+      html: frameHtml({
+        mainBody: `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="card" style="height:64px">One</div><div class="card" style="height:64px">Two</div><div class="card" style="height:64px">Three</div></div>`,
+      }),
+    },
+    {
+      name: "phone-toolbar-orphan-wrap",
+      rule: "phone-toolbar-orphan-wrap",
+      width: 390,
+      html: frameHtml({
+        mainBody: `<div style="display:flex;flex-wrap:wrap;gap:8px;width:100%"><input type="search" style="width:180px" value="query" /><select style="width:160px"><option>All</option></select><button type="button" style="width:90px">Apply</button></div>${CLEAN_TABLE}`,
+      }),
+    },
+    {
+      name: "phone-card-action-crowding",
+      rule: "phone-card-action-crowding",
+      width: 390,
+      html: frameHtml({
+        mainBody: `<article class="card"><p style="margin:0 0 8px">Order #9001</p><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" style="width:110px;height:36px">Approve</button><button type="button" style="width:110px;height:36px">Edit</button><button type="button" style="width:110px;height:36px">Export</button><button type="button" style="width:110px;height:36px">Archive</button></div></article>`,
+      }),
+    },
+    {
+      name: "phone-floating-right-row",
+      rule: "phone-floating-right-row",
+      width: 390,
+      html: frameHtml({
+        mainBody: `<div style="display:flex;flex-direction:row;justify-content:flex-end;width:100%;margin-bottom:8px"><button type="button" style="width:100px;height:36px">Filter</button></div><div class="card">${CLEAN_TABLE}</div>`,
+      }),
+    },
+    {
+      name: "title-twice",
+      rule: "title-twice",
+      width: 1280,
+      html: frameHtml({
+        mainBody: `<h2 style="font-size:22px;margin:0 0 12px">Orders Ledger</h2><div class="card">${CLEAN_TABLE}</div>`,
+      }),
+    },
+    {
+      name: "header-overflow",
+      rule: "header-overflow",
+      width: 1024,
+      html: frameHtml({
+        headerExtras: `<div style="display:flex;overflow-x:auto;max-width:220px;margin-left:auto"><button type="button" style="flex:none;width:320px">Very Wide Overflowing Action Button</button></div>`,
+        mainBody: `<div class="card">${CLEAN_TABLE}</div>`,
+      }),
+    },
+    {
+      name: "table-cell-squeezed",
+      rule: "table-cell-squeezed",
+      width: 1024,
+      html: frameHtml({
+        mainBody: `<div class="card"><table style="table-layout:fixed;width:100%"><thead><tr><th style="width:52px">Quarterly Net Margin Delta Percentage</th><th>Account</th><th>Amount</th></tr></thead><tbody><tr><td>12%</td><td>North</td><td>$900</td></tr></tbody></table></div>`,
+      }),
+    },
+    {
+      name: "chrome-above-fold",
+      rule: "chrome-above-fold",
+      width: 1280,
+      html: frameHtml({
+        mainBody: `<div class="card" style="height:245px;margin-bottom:12px">Oversized descriptive chrome block before primary table</div><div class="card">${CLEAN_TABLE}</div>`,
+      }),
+    },
+    {
+      name: "stacked-tab-tiers",
+      rule: "stacked-tab-tiers",
+      width: 1280,
+      html: frameHtml({
+        mainBody: `<div role="tablist" style="display:flex;gap:8px;margin-bottom:12px"><button role="tab">Tier 1A</button><button role="tab">Tier 1B</button></div><div role="tablist" style="display:flex;gap:8px;margin-bottom:12px"><button role="tab">Tier 2A</button><button role="tab">Tier 2B</button></div><div role="tablist" style="display:flex;gap:8px;margin-bottom:12px"><button role="tab">Tier 3A</button><button role="tab">Tier 3B</button></div><div class="card">${CLEAN_TABLE}</div>`,
+      }),
+    },
+    {
+      name: "rainbow-border-cards",
+      rule: "rainbow-border-cards",
+      width: 1280,
+      html: frameHtml({
+        mainBody: `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px"><div class="card" style="border-left:4px solid #ef4444">Red</div><div class="card" style="border-left:4px solid #3b82f6">Blue</div><div class="card" style="border-left:4px solid #10b981">Green</div></div>`,
+      }),
+    },
+    {
+      name: "card-in-card",
+      rule: "card-in-card",
+      width: 1280,
+      html: frameHtml({
+        mainBody: `<div class="card" style="width:680px"><div style="display:flex;gap:12px"><div class="card" style="width:220px;height:80px">Inner A</div><div class="card" style="width:220px;height:80px">Inner B</div></div></div>`,
+      }),
+    },
+    {
+      name: "kpi-row-misaligned",
+      rule: "kpi-row-misaligned",
+      width: 1280,
+      html: frameHtml({
+        mainBody: `<div data-ui-kpi-strip style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="card"><div data-kpi-label style="margin-top:0">Revenue</div><div data-kpi-value>$42k</div></div><div class="card"><div data-kpi-label style="margin-top:14px">Orders</div><div data-kpi-value>184</div></div></div>`,
+      }),
+    },
+    {
+      name: "kpi-orphan-wrap",
+      rule: "kpi-orphan-wrap",
+      width: 1280,
+      html: frameHtml({
+        mainBody: `<div data-ui-kpi-strip style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="card"><div data-kpi-label style="width:128px">Monthly revenue net</div><div data-kpi-value>$120k</div></div><div class="card"><div data-kpi-label>Active clients</div><div data-kpi-value>42</div></div></div>`,
+      }),
+    },
+    {
+      name: "empty-shell",
+      rule: "empty-shell",
+      width: 1280,
+      html: frameHtml({
+        mainBody: `<div data-ui-state="empty" class="card">No orders found for selected period</div>`,
+      }),
+    },
+    {
+      name: "top-gap",
+      rule: "top-gap",
+      width: 1280,
+      html: frameHtml({
+        mainBody: `<div style="height:48px"></div><div class="card">${CLEAN_TABLE}</div>`,
+      }),
+    },
+  ];
+
+  async function runScene(scene) {
+    const frame = document.createElement("iframe");
+    Object.assign(frame.style, {
+      position: "fixed",
+      left: "0",
+      top: "0",
+      width: `${scene.width}px`,
+      height: "940px",
+      opacity: "0",
+      pointerEvents: "none",
+      border: "0",
+    });
+    document.body.appendChild(frame);
+    try {
+      const loaded = new Promise((res) => frame.addEventListener("load", () => res(), { once: true }));
+      frame.srcdoc = scene.html;
+      await loaded;
+      await new Promise((res) => frame.contentWindow.requestAnimationFrame(() => res()));
+      const direct = window.layoutSweep.measure(frame.contentWindow, `/fixture/${scene.name}`, {
+        width: scene.width,
+        scale: 1,
+      });
+      const skipped = scene.rule
+        ? window.layoutSweep.measure(frame.contentWindow, `/fixture/${scene.name}`, {
+            width: scene.width,
+            scale: 1,
+            skipRules: [scene.rule],
+          })
+        : null;
+      return { direct, skipped };
+    } finally {
+      frame.remove();
+    }
+  }
+
+  async function main() {
+    const lines = [];
+    let failed = 0;
+
+    // 1. Coverage check across all declared rules
+    const covered = new Set(SCENES.map((s) => s.rule).filter(Boolean));
+    const missing = window.layoutSweep.RULES.filter((r) => !covered.has(r));
+    if (missing.length > 0) {
+      failed += 1;
+      lines.push(`FAIL coverage: missing fixtures for rules [${missing.join(", ")}]`);
+    } else {
+      lines.push(`PASS coverage: ${covered.size}/${window.layoutSweep.RULES.length} rules covered`);
+    }
+
+    // 2. Hidden-tab false-green prevention test
+    const origVis = Object.getOwnPropertyDescriptor(Document.prototype, "visibilityState");
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+    const hiddenRes = await window.layoutSweep({ routes: ["/"] });
+    if (origVis) Object.defineProperty(document, "visibilityState", origVis);
+    else delete document.visibilityState;
+
+    if (hiddenRes.checked === 0 && hiddenRes.errors[0]?.rule === "hidden-tab") {
+      lines.push("PASS hidden-tab guard: refused hidden tab cleanly");
+    } else {
+      failed += 1;
+      lines.push(`FAIL hidden-tab guard: got ${JSON.stringify(hiddenRes)}`);
+    }
+
+    // 3. Run every clean and litmus-broken scene
+    for (const scene of SCENES) {
+      const { direct, skipped } = await runScene(scene);
+      if (scene.rule === null) {
+        if (direct.errors.length === 0) {
+          lines.push(`PASS ${scene.name}: 0 errors`);
+        } else {
+          failed += 1;
+          lines.push(`FAIL ${scene.name}: unexpected errors -> ${JSON.stringify(direct.errors)}`);
+        }
+      } else {
+        const hit = direct.errors.some((e) => e.rule === scene.rule);
+        const clearedOnSkip = skipped.errors.every((e) => e.rule !== scene.rule);
+        if (hit && clearedOnSkip) {
+          lines.push(`PASS ${scene.name}: caught [${scene.rule}] and cleared when skipped`);
+        } else {
+          failed += 1;
+          lines.push(
+            `FAIL ${scene.name}: hit=${hit}, clearedOnSkip=${clearedOnSkip}, errors=${JSON.stringify(direct.errors)}`,
+          );
+        }
+      }
+    }
+
+    document.getElementById("verdict").textContent = lines.join("\n");
+    document.title = failed === 0 ? "PASS" : "FAIL";
+  }
+
+  main().catch((err) => {
+    document.getElementById("verdict").textContent = `FAIL runner exception: ${err?.stack || err}`;
+    document.title = "FAIL";
+  });
+})();
+</script>
+</body>
+</html>

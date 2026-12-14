@@ -1,0 +1,565 @@
+{
+  "version": 1,
+  "signals": {
+    "purpose": {
+      "label": "Primary User Job",
+      "values": [
+        "pos-touch",
+        "form-wizard",
+        "bulk-sheet",
+        "role-hub",
+        "live-ops",
+        "periodic-report",
+        "deep-analytics",
+        "scenario-planner",
+        "record-settings",
+        "diff-approval",
+        "canvas-map",
+        "ai-chat",
+        "kiosk-print"
+      ]
+    },
+    "dataSource": {
+      "label": "Data Freshness & Sync Model",
+      "values": ["realtime", "transactional", "etl_datamart", "solver", "static_config"]
+    },
+    "volumeCadence": {
+      "label": "Interaction Density & Frequency",
+      "values": ["high_freq_touch", "bulk_sheet", "standard", "low_freq_config"]
+    },
+    "devicePosture": {
+      "label": "Responsive & Hardware Posture",
+      "values": ["responsive_single", "dual_view_adaptive", "pos_touch"]
+    },
+    "writeRisk": {
+      "label": "Mutation & Reversibility Risk",
+      "values": ["read_only", "reversible_draft", "irreversible_commit"]
+    }
+  },
+  "archetypes": {
+    "pos-touch": {
+      "id": "pos-touch",
+      "code": "A1a",
+      "name": "High-Frequency Touch / Counter Workspace",
+      "question2s": "What is selected, what is the quantity/total, and where is the single commit button?",
+      "defaultTemplate": "P06",
+      "compatibleTemplates": ["EX", "P06", "P05", "P02"],
+      "surfaceMix": "50% Flat · 50% Tactile",
+      "densityTier": "High precision (4.5/5)",
+      "defaultSignals": {
+        "dataSource": "realtime",
+        "volumeCadence": "high_freq_touch",
+        "devicePosture": "pos_touch",
+        "writeRisk": "irreversible_commit"
+      },
+      "desktopLayout": "2-3 split panes (62% catalog/picker <-> 38% sticky cart/summary); on 1024x768 touch stations keep 3-4 grid columns with >=44px hit targets.",
+      "mobileLayout": "Compact line items with >=44px +/- steppers and a sticky bottom checkout bar.",
+      "ctaBudget": "1 primary commit CTA (Checkout / Confirm / Submit)",
+      "clickBudget": "<=2 taps per item or <=3 taps to finalize",
+      "antiPatterns": [
+        "Forcing users to scroll past the item grid to see totals or the Checkout CTA",
+        "Competing primary CTAs or bouncy hover/click animations on controls tapped >100 times/day"
+      ]
+    },
+    "form-wizard": {
+      "id": "form-wizard",
+      "code": "A1b",
+      "name": "Transactional Form & Wizard",
+      "question2s": "Which required inputs remain, what evidence is needed, and where do I submit?",
+      "defaultTemplate": "P05",
+      "compatibleTemplates": ["P05"],
+      "surfaceMix": "70% Flat · 30% Elevated",
+      "densityTier": "Scannable (3.5/5)",
+      "defaultSignals": {
+        "dataSource": "transactional",
+        "volumeCadence": "standard",
+        "devicePosture": "responsive_single",
+        "writeRisk": "irreversible_commit"
+      },
+      "desktopLayout": "Narrow centered form column (~48rem max), 2-column field grid from >=640px; immediately hide fields inapplicable to the active mode.",
+      "mobileLayout": "Single vertical column with primary evidence capture (upload/photo) at the top of its section and a sticky bottom action bar.",
+      "ctaBudget": "1 primary Submit CTA + 1 Cancel/Back secondary action",
+      "clickBudget": "<=3 steps total; report validation inline at each field and scroll to the first error",
+      "antiPatterns": [
+        "Wrapping every single form input in its own bordered card",
+        "Rendering disabled blank fields from another mode or using placeholder text as the only label"
+      ]
+    },
+    "bulk-sheet": {
+      "id": "bulk-sheet",
+      "code": "A2",
+      "name": "Bulk Data-Entry Grid / Spreadsheet",
+      "question2s": "Which rows changed, which cells have errors, and what is the updated total?",
+      "defaultTemplate": "P02",
+      "compatibleTemplates": ["P02", "P03", "P06"],
+      "surfaceMix": "75% Flat · 25% Elevated",
+      "densityTier": "High precision (4.5/5)",
+      "defaultSignals": {
+        "dataSource": "transactional",
+        "volumeCadence": "bulk_sheet",
+        "devicePosture": "responsive_single",
+        "writeRisk": "irreversible_commit"
+      },
+      "desktopLayout": "Full-width horizontal spreadsheet grid (~36px rows), sticky search/filter bar + running total header, Tab/Enter cell navigation and clipboard paste.",
+      "mobileLayout": "Instant search bar + horizontally scrollable compact grid or aligned inline numeric rows with one shared sticky Save bar.",
+      "ctaBudget": "1 shared Save Changes button (+ Discard) + <=2 secondary tools (Paste / History)",
+      "clickBudget": "Edit multiple rows sequentially and commit in 1 Save click",
+      "antiPatterns": [
+        "Turning a bulk price/inventory sheet into a vertical stack of individual cards",
+        "Placing per-row Save buttons or allowing mousewheel scroll to mutate focused number inputs"
+      ]
+    },
+    "role-hub": {
+      "id": "role-hub",
+      "code": "A3a",
+      "name": "Role Home / Shift Entry Hub",
+      "question2s": "How many tasks are waiting for my role today, and which button opens them directly?",
+      "defaultTemplate": "P01",
+      "compatibleTemplates": ["P01"],
+      "surfaceMix": "65% Flat · 35% Elevated",
+      "densityTier": "Scannable (3.5/5)",
+      "defaultSignals": {
+        "dataSource": "realtime",
+        "volumeCadence": "standard",
+        "devicePosture": "responsive_single",
+        "writeRisk": "read_only"
+      },
+      "desktopLayout": "At most 1 top summary hero; action queues stay expanded and link straight into pre-filtered work views.",
+      "mobileLayout": "Max 3 header/context rows above first content, open action tiles linking straight to task queues.",
+      "ctaBudget": "1 primary action per task group + <=2 quick shortcuts",
+      "clickBudget": "1-2 clicks from home screen into active work",
+      "antiPatterns": [
+        "Vanity KPI tiles with no click-through destination or accordions hiding pending counts",
+        "Stacking two greeting banners or multiple heroes on the same screen"
+      ]
+    },
+    "live-ops": {
+      "id": "live-ops",
+      "code": "A3b",
+      "name": "Live Operations & Dispatch Board",
+      "question2s": "Which job, shipment, or incident is blocked or late right now and needs action?",
+      "defaultTemplate": "P01",
+      "compatibleTemplates": ["P01", "P02", "P07"],
+      "surfaceMix": "60% Flat · 40% Elevated",
+      "densityTier": "Scannable (3.5/5)",
+      "defaultSignals": {
+        "dataSource": "realtime",
+        "volumeCadence": "standard",
+        "devicePosture": "responsive_single",
+        "writeRisk": "reversible_draft"
+      },
+      "desktopLayout": "Single flat KPI strip (highlight incidents only) + 1 filter bar + priority-sorted table; inspect rows in a right-hand side drawer.",
+      "mobileLayout": "Compact 2-column summary + horizontal scrollable filter strip + full-width cards (1 primary button + overflow menu).",
+      "ctaBudget": "1 direct action button per incident row + soft refresh icon next to timestamp",
+      "clickBudget": "1-2 clicks from alert to resolution without losing filter state",
+      "antiPatterns": [
+        "Rainbow KPI rows using >=3 distinct border-left accent colors",
+        "Hard page reloads wiping filters/scroll position, or pulsing dots on static data"
+      ]
+    },
+    "periodic-report": {
+      "id": "periodic-report",
+      "code": "A4",
+      "name": "Periodic Financial / Ledger Report",
+      "question2s": "What are the period totals, and which line items show variance?",
+      "defaultTemplate": "P07",
+      "compatibleTemplates": ["P07"],
+      "surfaceMix": "85% Flat · 15% Elevated",
+      "densityTier": "Scannable (3.5/5)",
+      "defaultSignals": {
+        "dataSource": "etl_datamart",
+        "volumeCadence": "standard",
+        "devicePosture": "responsive_single",
+        "writeRisk": "read_only"
+      },
+      "desktopLayout": "Single period selector row + scope metadata + outline Export button; flat divider-separated KPI strip; right-aligned tabular-nums ledger + Total row.",
+      "mobileLayout": "Sticky period header + 2-column KPI grid + clean key-value ledger rows (transpose year-by-month matrices under 640px).",
+      "ctaBudget": "0 solid primary header CTAs (at most <=2 outline secondary actions such as Export)",
+      "clickBudget": "1-2 clicks to switch period or inspect breakdown",
+      "antiPatterns": [
+        "Placing a manual Refresh button on batch ETL reports or fabricating a live 'now' timestamp",
+        "Wrapping KPI numbers in multi-colored cards or truncating currency values"
+      ]
+    },
+    "deep-analytics": {
+      "id": "deep-analytics",
+      "code": "A5",
+      "name": "Exploratory Analytics & Slice Drill-Down",
+      "question2s": "Where is the trend shifting, and which dimension drives the delta?",
+      "defaultTemplate": "P07",
+      "compatibleTemplates": ["P07", "P03"],
+      "surfaceMix": "80% Flat · 20% Elevated",
+      "densityTier": "Scannable (3.5/5)",
+      "defaultSignals": {
+        "dataSource": "etl_datamart",
+        "volumeCadence": "standard",
+        "devicePosture": "dual_view_adaptive",
+        "writeRisk": "read_only"
+      },
+      "desktopLayout": "Single-viewport dashboard shell avoiding vertical page overflow at 1920x940; pinned 1-row dimension bar, flex-1 chart, locally scrolled breakdown drawer/list preserving scrollTop.",
+      "mobileLayout": "Single sticky selector bar opening a BottomSheet picker; responsive zero-horizontal-scroll charts.",
+      "ctaBudget": "0 solid CTAs; every interaction switches slices or drills down with a clear back path",
+      "clickBudget": "1 click to change slice or open detail drawer",
+      "antiPatterns": [
+        "Chart titles naming the chart type ('Bar chart of...') or helper captions ('Hover to inspect...')",
+        "Rendering a <Legend> when <=4 series can be labeled directly, or resetting scrollTop on filter change"
+      ]
+    },
+    "scenario-planner": {
+      "id": "scenario-planner",
+      "code": "A6",
+      "name": "Forecasting & Solver Scenario Planner",
+      "question2s": "Under these parameters, what quantities are recommended and is the plan feasible?",
+      "defaultTemplate": "P06",
+      "compatibleTemplates": ["P01", "P06", "P07"],
+      "surfaceMix": "75% Flat · 25% Elevated",
+      "densityTier": "Scannable (3.5/5)",
+      "defaultSignals": {
+        "dataSource": "solver",
+        "volumeCadence": "standard",
+        "devicePosture": "responsive_single",
+        "writeRisk": "irreversible_commit"
+      },
+      "desktopLayout": "Master-detail allocation sheet with tinted manual-override cells, or 3-step Wizard (Configure -> Solve -> Commit).",
+      "mobileLayout": "1-row scenario switcher + >=44px numeric override rows + sticky budget/commit footer.",
+      "ctaBudget": "1 step-appropriate CTA (Run Solver -> Apply Plan) + 1 Reset Overrides secondary action",
+      "clickBudget": "<=3 steps; lock trigger while solving and preserve unsaved scenario parameters",
+      "antiPatterns": [
+        "Labeling the optimization trigger 'Refresh' instead of 'Run optimization' / 'Recalculate'",
+        "Allowing downstream commit when solver status is INFEASIBLE or mixing inputs into results"
+      ]
+    },
+    "record-settings": {
+      "id": "record-settings",
+      "code": "A7",
+      "name": "Record Lookup & Configuration",
+      "question2s": "What are this record's exact properties, or is this setting currently enabled?",
+      "defaultTemplate": "P03",
+      "compatibleTemplates": ["P02", "P03", "P04", "P08"],
+      "surfaceMix": "80% Flat · 20% Elevated",
+      "densityTier": "Airy anti-error (3/5)",
+      "defaultSignals": {
+        "dataSource": "transactional",
+        "volumeCadence": "low_freq_config",
+        "devicePosture": "responsive_single",
+        "writeRisk": "reversible_draft"
+      },
+      "desktopLayout": "Master-detail <=2 readable columns, flat SectionBlocks for detail, or multi-column break-inside-avoid cards for settings; direct link to prerequisite switches when gated.",
+      "mobileLayout": "Full-width list on <768px navigating to a dedicated detail screen with Back button (never squashed 2 columns).",
+      "ctaBudget": "Save stays disabled/hidden until dirty (or label instant switches clearly as 'Applies immediately')",
+      "clickBudget": "1-2 clicks to search and open target record/setting",
+      "antiPatterns": [
+        "Wide 3-column metadata grids mostly empty, or long prose paragraphs above every setting group",
+        "Showing a search input on fixed configuration lists with fewer than 12 items"
+      ]
+    },
+    "diff-approval": {
+      "id": "diff-approval",
+      "code": "A8",
+      "name": "Reconciliation & Exception Approval",
+      "question2s": "Where do source evidence and proposed values disagree, and should I approve or reject?",
+      "defaultTemplate": "P03",
+      "compatibleTemplates": ["P01", "P02", "P03", "P04", "P05", "P06"],
+      "surfaceMix": "65% Flat · 35% Elevated",
+      "densityTier": "Airy anti-error (3/5)",
+      "defaultSignals": {
+        "dataSource": "transactional",
+        "volumeCadence": "standard",
+        "devicePosture": "dual_view_adaptive",
+        "writeRisk": "irreversible_commit"
+      },
+      "desktopLayout": "Clear 2-sided split: Left = Source evidence (image/OCR/external) <-> Right = Proposed/ledger values with mismatched cells highlighted.",
+      "mobileLayout": "Collapsible zoomable source evidence stacked above proposed line items; sticky Approve / Reject bar with >=8px button gap.",
+      "ctaBudget": "1 primary Approve button physically separated (>=8px) from Reject (requiring reason)",
+      "clickBudget": "1-2 clicks per exception",
+      "antiPatterns": [
+        "Treating unverified extracted/OCR values as committed truth before human confirmation",
+        "Squashing 2 panes on phone or placing Approve and Reject adjacent without visual separation"
+      ]
+    },
+    "canvas-map": {
+      "id": "canvas-map",
+      "code": "EX-Map",
+      "name": "Full-Bleed Map & Spatial Canvas",
+      "question2s": "Where are entities/routes located, and what alerts exist at the selected pin?",
+      "defaultTemplate": "EX",
+      "compatibleTemplates": ["EX", "P03"],
+      "surfaceMix": "Full-bleed Canvas · Floating UI <=30% area",
+      "densityTier": "Scannable (3.5/5)",
+      "defaultSignals": {
+        "dataSource": "realtime",
+        "volumeCadence": "standard",
+        "devicePosture": "responsive_single",
+        "writeRisk": "read_only"
+      },
+      "desktopLayout": "Edge-to-edge canvas filling viewport height; compact filter pill and summary drawer docked cleanly to one edge.",
+      "mobileLayout": "Full-screen map + 2-detent non-modal BottomSheet listing items/alerts.",
+      "ctaBudget": "<=1 navigation/dispatch CTA inside the selected pin card",
+      "clickBudget": "1 tap on marker opens contextual details in place",
+      "antiPatterns": [
+        "Adding outer page padding that frames the map in whitespace, or floating controls covering >30% on 390px"
+      ]
+    },
+    "ai-chat": {
+      "id": "ai-chat",
+      "code": "EX-AI",
+      "name": "Conversational AI & Cited Knowledge Thread",
+      "question2s": "What did the user ask, and which verifiable source backs each claim?",
+      "defaultTemplate": "EX",
+      "compatibleTemplates": ["EX", "P07"],
+      "surfaceMix": "85% Flat · 15% Elevated",
+      "densityTier": "Airy anti-error (3/5)",
+      "defaultSignals": {
+        "dataSource": "realtime",
+        "volumeCadence": "standard",
+        "devicePosture": "responsive_single",
+        "writeRisk": "read_only"
+      },
+      "desktopLayout": "Focused centered conversation column + short prompt chips + structured source citation cards.",
+      "mobileLayout": "Single-column thread + sticky composer respecting visualViewport keyboard height.",
+      "ctaBudget": "1 Send button + concise prompt chips",
+      "clickBudget": "1 tap to send or inspect cited source",
+      "antiPatterns": [
+        "Injecting vanity KPI strips above the chat thread or dumping raw chain-of-thought text"
+      ]
+    },
+    "kiosk-print": {
+      "id": "kiosk-print",
+      "code": "EX-Display",
+      "name": "TV / Kiosk / Exact-Paper Print Studio",
+      "question2s": "Is the far-field display legible or does the print layout match exact physical paper?",
+      "defaultTemplate": "EX",
+      "compatibleTemplates": ["EX", "P04"],
+      "surfaceMix": "High-contrast Display / Exact Paper",
+      "densityTier": "High precision (4.5/5)",
+      "defaultSignals": {
+        "dataSource": "realtime",
+        "volumeCadence": "low_freq_config",
+        "devicePosture": "pos_touch",
+        "writeRisk": "read_only"
+      },
+      "desktopLayout": "Large high-contrast typography with zero web navigation clutter for TVs; true physical aspect ratio for Print previews.",
+      "mobileLayout": "Preserve target physical aspect ratio rather than collapsing into generic mobile cards.",
+      "ctaBudget": "0 CTAs on passive TV/Kiosk screens; Print / Test button only in Print Studio",
+      "clickBudget": "0-1 clicks",
+      "antiPatterns": [
+        "Adding web sidebar navigation or filter toolbars onto passive wallboard/kiosk displays"
+      ]
+    }
+  },
+  "microRules": [
+    {
+      "id": "MR-01",
+      "group": "Data Freshness",
+      "title": "Soft refresh & visibility-aware polling",
+      "when": { "dataSource": ["realtime"], "notPurpose": ["pos-touch", "role-hub", "ai-chat", "kiosk-print"] },
+      "rule": "Place a soft refresh button next to a real fetch timestamp ('Updated HH:mm'); pause auto-polling when document.hidden is true, a modal/drawer is open, or local edits are dirty; preserve active filters and scrollTop on refresh.",
+      "criticCheck": "Real HH:mm timestamp visible; polling pauses when hidden/dirty; refetch does not flash a blank shell."
+    },
+    {
+      "id": "MR-02",
+      "group": "Data Freshness",
+      "title": "Batch ETL discipline: no manual Refresh, no render-time timestamps",
+      "when": { "dataSource": ["etl_datamart"] },
+      "rule": "Never put a manual Refresh button inside batch/ETL report bodies (changing period triggers fetch); display real warehouse cutoff (asOf) instead of page render time; keep previous data dimmed during period transitions.",
+      "criticCheck": "Zero redundant Refresh buttons in ETL report body; timestamp reflects actual data cutoff."
+    },
+    {
+      "id": "MR-03",
+      "group": "Data Freshness",
+      "title": "Explicit compute triggers for solver & forecast screens",
+      "when": { "dataSource": ["solver"] },
+      "rule": "Use explicit action verbs ('Run optimization' / 'Recalculate') instead of 'Refresh'; lock the button while pending; display last-run timestamp + solver status (OPTIMAL / INFEASIBLE) and preserve unsaved inputs if infeasible.",
+      "criticCheck": "Button uses a compute verb; INFEASIBLE status shows an explanation panel and blocks downstream commit."
+    },
+    {
+      "id": "MR-04",
+      "group": "Data Freshness",
+      "title": "Static configuration hygiene",
+      "when": { "dataSource": ["static_config"] },
+      "rule": "Do not display Refresh buttons or meaningless 'Updated at' clocks on static config pages; enable or reveal Save only when dirty (unless toggles auto-save immediately with clear labeling).",
+      "criticCheck": "No pointless Refresh/clock chrome; clear distinction between auto-saved toggles and dirty-gated Save."
+    },
+    {
+      "id": "MR-05",
+      "group": "Bulk Data Entry",
+      "title": "High-speed grid, wheel lock, and dirty-cell highlight",
+      "when": { "volumeCadence": ["bulk_sheet"] },
+      "rule": "Render a horizontal data table/grid (never one card per SKU); support Tab/Enter/Esc/Ctrl+S and spreadsheet paste; disable mousewheel value changes on number inputs; tint modified cells; commit with 1 shared sticky Save bar.",
+      "criticCheck": "Horizontal grid renders cleanly, edited cells are visibly marked, wheel scroll does not alter numbers, single shared Save bar."
+    },
+    {
+      "id": "MR-06",
+      "group": "High-Frequency Touch",
+      "title": "Zero blocking motion, zero toasts, >=44px targets",
+      "when": { "volumeCadence": ["high_freq_touch"] },
+      "rule": "Keep interaction feedback instant (0ms decorative motion, active press states only); never obscure the workspace with floating toast popups; enforce >=44px hit targets and keep summary + Commit visible without scrolling.",
+      "criticCheck": "Interactive controls >=44px; totals and primary CTA stay visible above the fold."
+    },
+    {
+      "id": "MR-07",
+      "group": "Responsive Posture",
+      "title": "Dual-view adaptive shells over a single data layer",
+      "when": { "devicePosture": ["dual_view_adaptive"] },
+      "rule": "Use multi-pane parallel layout at desktop (1920x940) and a guided single-hand / BottomSheet flow at mobile (390x844) backed by the same state/API contract instead of stretching a phone stack across a 1920px monitor.",
+      "criticCheck": "1920px layout uses horizontal real estate purposefully; 390px layout has zero horizontal overflow or squashed columns."
+    },
+    {
+      "id": "MR-08",
+      "group": "Responsive Posture",
+      "title": "Touch terminal breakpoints (1024x768 & 1280x800) and scanner input",
+      "when": { "devicePosture": ["pos_touch"] },
+      "rule": "Verify zero horizontal overflow at 1024x768 and 1280x800, >=44px targets, keyboard/barcode Enter submission, and compact hardware status indicators when peripheral devices are used.",
+      "criticCheck": "Terminal layout fits cleanly at 1024x768 without horizontal overflow or clipped checkout totals."
+    },
+    {
+      "id": "MR-09",
+      "group": "Write Safety",
+      "title": "Double-submit lock, persistent errors, and explicit confirmation",
+      "when": { "writeRisk": ["irreversible_commit"] },
+      "rule": "Lock commit buttons immediately on submit with visible pending state; render 422/409 server errors inline/banner persistently (never auto-dismissing 3s toasts) while preserving user input; require explicit target+count confirmation for irreversible actions.",
+      "criticCheck": "Double-submit blocked; validation errors stay visible and preserve typed form values."
+    },
+    {
+      "id": "MR-10",
+      "group": "Write Safety",
+      "title": "Direct Save without nag dialogs, 5s Undo, and dirty navigation guard",
+      "when": { "writeRisk": ["reversible_draft", "irreversible_commit"] },
+      "rule": "Save executes directly without a pointless 'Are you sure?' popup on routine edits; unsaved row deletions execute immediately with a >=5s Undo snackbar; warn before discarding dirty edits on route leave or modal/drawer dismiss.",
+      "criticCheck": "No redundant confirmation dialog on routine Save; dirty state visibly tracked and guarded on close."
+    },
+    {
+      "id": "MR-11",
+      "group": "Reporting",
+      "title": "Zero primary CTAs, flat KPIs, filter-matched Export, and em-dash nulls",
+      "when": { "purpose": ["periodic-report", "deep-analytics"] },
+      "rule": "Use 0 solid primary CTAs in report headers (only outline Export matching current filters); use flat KPI strips without rainbow border-left accents; right-align numeric columns with tabular-nums + Total row; display '—' for null/missing values (never coerce null to 0).",
+      "criticCheck": "No solid CTA stealing focus from numbers; right-aligned tabular numerals; no rainbow KPI cards."
+    },
+    {
+      "id": "MR-12",
+      "group": "Live Operations",
+      "title": "Priority-first incident sorting & non-destructive detail drawer",
+      "when": { "purpose": ["live-ops"] },
+      "rule": "Sort blocked/overdue incidents to the top by default; prefer relative overdue badges ('18m overdue'); open item details in a right Side Drawer so table filters and scroll position remain intact behind it.",
+      "criticCheck": "Urgent rows surfaced at top with accessible contrast; mobile cards align 1 primary action + overflow cleanly."
+    },
+    {
+      "id": "MR-13",
+      "group": "Verification",
+      "title": "Split source vs target & physically separate Approve/Reject (>=8px)",
+      "when": { "purpose": ["diff-approval"] },
+      "rule": "Visually separate raw source evidence (image/OCR/import) from proposed/target records and highlight cell discrepancies; separate Approve (primary) from Reject (outline/danger) by >=8px and require a rejection reason.",
+      "criticCheck": "Unconfirmed source extractions cannot be mistaken for committed state; Approve and Reject have clear spatial gap."
+    },
+    {
+      "id": "MR-14",
+      "group": "Search & Empty States",
+      "title": "Search threshold >=15 items, diacritic folding, and distinct filter-empty",
+      "when": { "purpose": ["form-wizard", "bulk-sheet", "live-ops", "periodic-report", "deep-analytics", "record-settings", "diff-approval"] },
+      "rule": "Omit search boxes on fixed lists <12 rows; for >=15 rows provide debounced (250ms) diacritic-insensitive search with Clear button; distinguish 'No records exist yet' from '0 matches for current filters' (with 1-click Reset Filters).",
+      "criticCheck": "No unnecessary search input on short static lists; mobile filter bar stays <=2 dense rows without orphan wrap."
+    },
+    {
+      "id": "MR-15",
+      "group": "Print & Sharing",
+      "title": "Contextual Print and Share placement",
+      "when": { "purpose": ["pos-touch", "form-wizard", "periodic-report", "record-settings"] },
+      "rule": "Place Print actions only on physical document/receipt/label flows; place Share URL actions only on stable canonical record routes or URL-persisted report views (never on unsaved drafts or wizards).",
+      "criticCheck": "No stray Print/Share buttons on settings forms or unsaved draft carts."
+    },
+    {
+      "id": "MR-16",
+      "group": "Access, Hover & Copy",
+      "title": "Fail-closed RBAC, direct unlock links, zero hover-only controls, clean microcopy",
+      "when": { "always": true },
+      "rule": "Hide unauthorized actions completely; when an action is gated by a prerequisite toggle elsewhere, keep it disabled with 1 short reason + 1 direct link to the unlock screen; never hide actions exclusively behind :hover; keep buttons <=4 words (Verb + Noun) and zero copy slop (U1-U16).",
+      "criticCheck": "Zero hover-only controls, zero UUID/internal jargon in UI text, zero copy slop."
+    },
+    {
+      "id": "MR-17",
+      "group": "Data Freshness",
+      "title": "Post-write sync & dirty overwrite guard",
+      "when": { "dataSource": ["transactional"] },
+      "rule": "Refetch stale cache cleanly after write mutations or window focus; warn or block auto-reload overwrite whenever unsaved local cell edits are dirty.",
+      "criticCheck": "Dirty edits are never silently wiped by background revalidation."
+    }
+  ],
+  "overlayLadder": [
+    {
+      "id": "OV-01",
+      "tier": "L0",
+      "title": "Inline Disclosure",
+      "when": "<=4 lines of context, breakdown, or optional filters",
+      "rule": "Expand inline directly beneath the trigger; never open a Modal just to show a few lines."
+    },
+    {
+      "id": "OV-02",
+      "tier": "L1",
+      "title": "Centered Modal (Desktop) / BottomSheet (Mobile)",
+      "when": "Irreversible confirmation, quick picker, or short 1-3 field form",
+      "rule": "Max 1 primary CTA + 1 Cancel, >=44px close hit target, tight content sizing; on <768px anchor to bottom and respect visualViewport so submit remains visible above mobile keyboards."
+    },
+    {
+      "id": "OV-03",
+      "tier": "L2",
+      "title": "Right Side Drawer (Desktop) / 85% Sheet (Mobile)",
+      "when": "Inspecting or acting on a table row while preserving list filters and scrollTop",
+      "rule": "Pause live auto-polling while open, keep <=2 internal tabs, enable dirty-close guard, and provide an 'Open full page' link when users need L4."
+    },
+    {
+      "id": "OV-04",
+      "tier": "L3",
+      "title": "Master-Detail 2-Column Split (P03)",
+      "when": "Comparing or reviewing many records sequentially",
+      "rule": "Show 2 side-by-side panes on wide viewports without modals; on <768px navigate cleanly between full-width list and detail with Back."
+    },
+    {
+      "id": "OV-05",
+      "tier": "L4",
+      "title": "Dedicated Route (P04) & Strict Ban on Overlay-in-Overlay",
+      "when": "Complex >=3-tab records, large media/evidence, or shareable URLs",
+      "rule": "Promote to a dedicated route with Back button and canonical URL; NEVER stack a Modal on top of another Modal or Drawer (only exception: non-modal map sheet without backdrop scrim)."
+    }
+  ],
+  "copySlopRules": [
+    { "id": "U1", "category": "Copy", "name": "Fake Editorial Eyebrow", "smell": "Uppercase tracked eyebrow repeating the heading right below it", "fix": "Delete the eyebrow; let the main heading speak." },
+    { "id": "U2", "category": "Copy", "name": "Decorative Numbering", "smell": "'01 //', '02 //' prefixes without a real sequential wizard order", "fix": "Remove decorative section numbers." },
+    { "id": "U3", "category": "Copy", "name": "Reflex Subtitle", "smell": "Subtitles restating the page title ('Manage your list of...', 'View and edit...')", "fix": "Remove subtitle unless stating a real data constraint or scope." },
+    { "id": "U4", "category": "Copy", "name": "Botsplaining", "smell": "Captions narrating obvious controls ('Click here to...', 'Tap to select...')", "fix": "Cut narration; keep empty/confirm text to 1 plain sentence." },
+    { "id": "U5", "category": "Copy", "name": "Leaked Implementation Note", "smell": "Prose bragging about internals ('Real-time synced', 'AI-powered', '(auto-saved)')", "fix": "Remove internal notes; move operational docs out of primary chrome." },
+    { "id": "U6", "category": "Copy", "name": "Redundant Metadata Chains", "smell": "Long dot/pipe strings repeating status info already visible nearby", "fix": "Keep 1-2 actionable facts (preserve real data freshness timestamps)." },
+    { "id": "U7", "category": "Copy", "name": "Label/Placeholder/Helper Echo", "smell": "Label, placeholder, and helper text all saying the exact same phrase", "fix": "Keep visible <label>, trim duplicates; keep only concrete unit/format constraints." },
+    { "id": "U8", "category": "Copy", "name": "Exclamation & Cute Error Slop", "smell": "Slogans, 'Oops!', 'Great job!', or unnecessary exclamation marks", "fix": "Use neutral, direct, concise phrasing." },
+    { "id": "U9", "category": "Chrome", "name": "Static Decorative Badges", "smell": "Hardcoded 'NEW', 'LIVE', 'AI', 'BETA' pills not bound to real state", "fix": "Bind badges strictly to real live state or delete them." },
+    { "id": "U10", "category": "Chrome", "name": "Static Pulsing Dots", "smell": "animate-pulse or animate-ping dots on non-live/static rows", "fix": "Remove pulsing animations except during active loading skeletons or true live telemetry." },
+    { "id": "U11", "category": "Chrome", "name": "Decorative UI Emojis & Icon Boxes", "smell": "Emojis in headings/cards or tinted icon boxes on non-action items", "fix": "Remove decorative emojis; keep semantic icons paired with status colors for colorblind users." },
+    { "id": "U12", "category": "Chart", "name": "Chart-Type Titles", "smell": "Chart headings naming the visualization ('Bar chart of...', 'Pie chart showing...')", "fix": "Title the metric/insight directly ('Monthly Revenue by Region')." },
+    { "id": "U13", "category": "Chart", "name": "Chart Reading Instructions", "smell": "'Hover over bars to see exact numbers' below charts", "fix": "Delete tutorial hints." },
+    { "id": "U14", "category": "Chart", "name": "Double-Encoded Delta Copy", "smell": "Showing arrow + '+12%' + 'increased' + prose sentence for one metric", "fix": "Pick a single clean representation." },
+    { "id": "U15", "category": "Chart", "name": "Heavy Chart Scaffolding", "smell": "Thick gridlines, outer plot borders, drop shadows, noisy tick clutter", "fix": "Soften gridlines and drop redundant chart frames." },
+    { "id": "U16", "category": "Chart", "name": "Redundant Chart Legends", "smell": "Rendering a separate <Legend> box when <=4 series can be directly labeled", "fix": "Label series directly when <=4." },
+    { "id": "U20", "category": "Motion", "name": "Sloppy Layout Transitions", "smell": "transition-all, hover:scale-*, or animate-bounce on interactive cards/buttons", "fix": "Restrict to transition-colors / transition-opacity / lightweight spinner." }
+  ],
+  "preserveExceptions": [
+    "Explicit 4xx/validation errors naming the offending field/row and recovery action",
+    "Real data freshness cutoffs, units, currency scopes, and legal/policy constraints",
+    "Direct links to cross-screen prerequisite toggles when an input or action is blocked",
+    "Semantic accessibility labels (aria-label, alt, visible focus indicators)"
+  ],
+  "routeHints": [
+    { "regex": "^/(?:pos|checkout|counter|register)(?:/|$)", "purpose": "pos-touch" },
+    { "regex": "^/(?:orders/new|onboarding|wizard|apply|submit)(?:/|$)", "purpose": "form-wizard" },
+    { "regex": "^/(?:prices|bulk|sheet|grid|stocktake|inventory-count)(?:/|$)", "purpose": "bulk-sheet" },
+    { "regex": "^/(?:$|home|dashboard|hub|shift)(?:/|$)", "purpose": "role-hub" },
+    { "regex": "^/(?:ops|operations|dispatch|board|queue|monitoring|incidents)(?:/|$)", "purpose": "live-ops" },
+    { "regex": "^/(?:reports|ledger|statements|invoices|billing|accounting)(?:/|$)", "purpose": "periodic-report" },
+    { "regex": "^/(?:analytics|insights|cohort|funnel|trends|sales-volume)(?:/|$)", "purpose": "deep-analytics" },
+    { "regex": "^/(?:forecast|planner|planning|allocation|schedule|optimizer)(?:/|$)", "purpose": "scenario-planner" },
+    { "regex": "^/(?:settings|preferences|admin|catalog|customers|users|profile)(?:/|$)", "purpose": "record-settings" },
+    { "regex": "^/(?:approvals|reconcile|reconciliation|review-queue|audit|diff)(?:/|$)", "purpose": "diff-approval" },
+    { "regex": "^/(?:map|tracking|fleet|atlas|routes|locations)(?:/|$)", "purpose": "canvas-map" },
+    { "regex": "^/(?:chat|assistant|ai|agent|copilot|ask)(?:/|$)", "purpose": "ai-chat" },
+    { "regex": "^/(?:tv|kiosk|display|wallboard|print|print-studio)(?:/|$)", "purpose": "kiosk-print" }
+  ]
+}

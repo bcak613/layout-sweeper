@@ -1,0 +1,72 @@
+[
+  {
+    "id": "motion-transition-all",
+    "severity": "error",
+    "category": "motion",
+    "message": "Avoid transition-all / transition: all (animates unintended layout properties and hurts performance).",
+    "fix": "Use explicit transitions such as transition-colors or transition-opacity."
+  },
+  {
+    "id": "motion-slop-effect",
+    "severity": "warning",
+    "category": "motion",
+    "message": "Avoid bouncy or scale-jump motion slop (hover:scale-*, animate-bounce) on standard controls/cards.",
+    "fix": "Use subtle color/border shifts or active: press feedback instead."
+  },
+  {
+    "id": "motion-static-pulse",
+    "severity": "warning",
+    "category": "motion",
+    "message": "Avoid animate-ping or pulsing status dots unless genuinely streaming live telemetry.",
+    "fix": "Use a solid high-contrast status badge instead of an endlessly pulsing dot."
+  },
+  {
+    "id": "text-cut-hazard",
+    "severity": "error",
+    "category": "typography",
+    "message": "Avoid silent text clipping (truncate / line-clamp-*) that cuts off record names, amounts, or labels.",
+    "fix": "Wrap cleanly with overflow-wrap: anywhere ([overflow-wrap:anywhere]) or place metadata on its own row."
+  },
+  {
+    "id": "typography-leading-none",
+    "severity": "warning",
+    "category": "typography",
+    "message": "Avoid leading-none (line-height: 1), which clips ascenders, descenders, and diacritic marks.",
+    "fix": "Use leading-tight (>=1.25) or leading-snug (>=1.35)."
+  },
+  {
+    "id": "typography-tiny-font",
+    "severity": "warning",
+    "category": "typography",
+    "message": "Avoid sub-12px micro-text (8-11px or 0.625rem) that fails legibility on mobile.",
+    "fix": "Use >=12px (text-xs) for UI labels and metadata."
+  },
+  {
+    "id": "viewport-stale-calc",
+    "severity": "error",
+    "category": "layout",
+    "message": "Avoid hardcoded shell height subtractions like calc(100dvh - 56px); they break under 115%+ font scaling.",
+    "fix": "Use flex/grid viewport filling (min-h-0 flex-1) or CSS custom properties updated dynamically."
+  },
+  {
+    "id": "rainbow-border-cluster",
+    "severity": "error",
+    "category": "ia",
+    "message": "Detected >=3 distinct left-border accent colors in the same file (rainbow KPI card strip).",
+    "fix": "Use a flat divider-separated metric strip; reserve accent color strictly for alerts or exceptions."
+  },
+  {
+    "id": "copy-botsplaining",
+    "severity": "warning",
+    "category": "copy",
+    "message": "Detected filler AI/botsplaining UI copy (e.g. 'Click here to...', 'Oops!', 'Manage your ... effortlessly').",
+    "fix": "Delete instructional filler and let concise labels/controls explain themselves."
+  },
+  {
+    "id": "copy-ui-emoji",
+    "severity": "warning",
+    "category": "copy",
+    "message": "Detected decorative UI emoji in markup; creates visual clutter and inconsistent cross-OS rendering.",
+    "fix": "Remove decorative emojis or replace critical severity cues with crisp vector icons + text."
+  }
+]

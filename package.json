@@ -1,0 +1,65 @@
+{
+  "name": "layout-sweeper",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Anti-slop UI archetype selector, static hazard scanner, and multi-viewport DOM layout sweeper for web apps and AI coding agents.",
+  "bin": {
+    "layout-sweeper": "./bin/cli.mjs"
+  },
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.mjs"
+    },
+    "./archetype": "./src/archetype/resolver.mjs",
+    "./scanner": "./src/scanner/static-slop.mjs",
+    "./sweeper": "./src/sweeper/cdp-runner.mjs",
+    "./browser": "./src/sweeper/browser-sweep.js",
+    "./data/archetypes.json": "./data/archetypes.json",
+    "./data/templates.json": "./data/templates.json"
+  },
+  "files": [
+    "bin/",
+    "data/",
+    "src/",
+    "fixtures/",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/archetype.test.mjs test/scanner.test.mjs test/cli.test.mjs test/clean-room.test.mjs",
+    "test:browser": "node --test test/browser-litmus.test.mjs",
+    "test:all": "node --test test/*.test.mjs",
+    "scan:self": "node bin/cli.mjs scan src/ fixtures/"
+  },
+  "keywords": [
+    "ui",
+    "layout",
+    "responsive",
+    "anti-slop",
+    "ai-agents",
+    "codex",
+    "claude-code",
+    "qa",
+    "design-system",
+    "accessibility",
+    "cdp",
+    "playwright"
+  ],
+  "author": "Bao-Cuong Diep",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bcak613/layout-sweeper.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bcak613/layout-sweeper/issues"
+  },
+  "homepage": "https://github.com/bcak613/layout-sweeper#readme"
+}
